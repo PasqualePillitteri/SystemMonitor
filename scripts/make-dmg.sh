@@ -1,48 +1,46 @@
 #!/bin/sh
 # Build universale e DMG in dist/
-# Con TEAM_ID e NOTARY_PROFILE firma con Developer ID e notarizza, altrimenti firma ad-hoc
+# Con TEAM_ID l'app viene firmata e notarizzata tramite l'account collegato a Xcode, altrimenti firma ad-hoc
 set -eu
 cd "$(dirname "$0")/.."
 
 team=${TEAM_ID:-}
-profile=${NOTARY_PROFILE:-}
-identity=-
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
 
-if [ -n "$team" ]; then
-  [ -n "$profile" ] || { echo "NOTARY_PROFILE is missing" >&2; exit 1; }
-  # L'hash evita ambiguità se nel portachiavi ci sono più certificati
-  identity=$(security find-identity -v -p codesigning | awk -v team="($team)" '/Developer ID Application/ && index($0, team) { print $2; exit }')
-  [ -n "$identity" ] || { echo "No Developer ID Application certificate for team $team" >&2; exit 1; }
-  xcrun notarytool history --keychain-profile "$profile" >/dev/null
-fi
-
-derived=$(mktemp -d)
-stage=$(mktemp -d)
-trap 'rm -rf "$derived" "$stage"' EXIT
-
-set -- CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY="$identity" CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
-if [ -n "$team" ]; then
-  set -- "$@" DEVELOPMENT_TEAM="$team" OTHER_CODE_SIGN_FLAGS=--timestamp
-fi
-
+archive="$work/SystemMonitor.xcarchive"
 xcodebuild -project SystemMonitor.xcodeproj -scheme SystemMonitor -configuration Release \
-  -destination 'generic/platform=macOS' -derivedDataPath "$derived" \
-  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO "$@" clean build -quiet
+  -destination 'generic/platform=macOS' -archivePath "$archive" \
+  ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+  CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO archive -quiet
+app="$archive/Products/Applications/SystemMonitor.app"
 
-app="$derived/Build/Products/Release/SystemMonitor.app"
+if [ -n "$team" ]; then
+  options="$work/export.plist"
+  plutil -create xml1 "$options"
+  plutil -insert method -string developer-id "$options"
+  plutil -insert destination -string upload "$options"
+  plutil -insert signingStyle -string automatic "$options"
+  plutil -insert teamID -string "$team" "$options"
+  xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
+    -exportPath "$work/upload" -allowProvisioningUpdates -quiet
+
+  # Apple di solito risponde in pochi minuti
+  tries=0
+  until xcodebuild -exportNotarizedApp -archivePath "$archive" -exportPath "$work/notarized" >"$work/log" 2>&1; do
+    tries=$((tries + 1))
+    [ "$tries" -lt 40 ] || { cat "$work/log" >&2; exit 1; }
+    sleep 15
+  done
+  app="$work/notarized/SystemMonitor.app"
+  xcrun stapler validate -q "$app"
+  spctl --assess --type execute --verbose "$app"
+fi
+
 codesign --verify --strict "$app"
 version=$(defaults read "$app/Contents/Info" CFBundleShortVersionString)
-dmg="dist/SystemMonitor-$version.dmg"
 
-cp -R "$app" "$stage/"
-ln -s /Applications "$stage/Applications"
-
-mkdir -p dist
-hdiutil create -volname "System Monitor" -srcfolder "$stage" -ov -format UDZO "$dmg"
-
-if [ -n "$team" ]; then
-  codesign --sign "$identity" --timestamp "$dmg"
-  xcrun notarytool submit "$dmg" --keychain-profile "$profile" --wait
-  xcrun stapler staple "$dmg"
-  spctl --assess --type open --context context:primary-signature --verbose "$dmg"
-fi
+mkdir -p "$work/stage" dist
+ditto "$app" "$work/stage/SystemMonitor.app"
+ln -s /Applications "$work/stage/Applications"
+hdiutil create -volname "System Monitor" -srcfolder "$work/stage" -ov -format UDZO "dist/SystemMonitor-$version.dmg"

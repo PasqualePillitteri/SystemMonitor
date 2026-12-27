@@ -24,7 +24,7 @@ Requires macOS 13 or later, Apple Silicon or Intel.
 
 Download the DMG from [Releases](https://github.com/PasqualePillitteri/SystemMonitor/releases) and drag the app to Applications.
 
-The app is not notarized, so macOS blocks it the first time. Open it once, then go to System Settings > Privacy & Security and click Open Anyway.
+The app is signed and notarized by Apple.
 
 ## Notes
 
@@ -41,7 +41,7 @@ cd SystemMonitor
 open SystemMonitor.xcodeproj
 ```
 
-`scripts/make-dmg.sh` builds a universal app and puts the DMG in `dist/`.
+`scripts/make-dmg.sh` builds a universal app and puts the DMG in `dist/`. Set `TEAM_ID` to sign and notarize it with the account signed in to Xcode.
 
 ## License
 
