@@ -86,6 +86,19 @@ class SystemStatsService: ObservableObject {
             .sink { [weak self] in self?.watchAISessions($0) }
             .store(in: &subscriptions)
 
+        // Decidono quali letture servono a pannello chiuso. Rinviato: @Published avvisa prima di cambiare valore
+        Publishers.CombineLatest4(preferences.$enableNotifications, preferences.$notifyDisk,
+                                  preferences.$notifyBattery, preferences.$menuBarContent)
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                [Source.battery, .storage, .network, .temperature].forEach {
+                    self?.schedule($0)
+                    self?.refresh($0)
+                }
+            }
+            .store(in: &subscriptions)
+
         preferences.$refreshInterval
             .removeDuplicates()
             .sink { [weak self] interval in
@@ -117,10 +130,16 @@ class SystemStatsService: ObservableObject {
 
     private func interval(for source: Source) -> TimeInterval? {
         guard isActive else {
+            let preferences = PreferencesManager.shared
             switch source {
             case .stats: return max(statsInterval, 5)
-            // Serve solo agli avvisi, che ignorano i valori stimati
-            case .temperature: return temperatureMonitor.hasDirectSensors ? 10 : nil
+            case .network: return preferences.menuBarContent == .network ? 3 : nil
+            case .temperature:
+                if preferences.menuBarContent == .temperature { return 5 }
+                // Gli avvisi ignorano i valori stimati
+                return temperatureMonitor.hasDirectSensors ? 10 : nil
+            case .battery: return preferences.enableNotifications && preferences.notifyBattery ? 60 : nil
+            case .storage: return preferences.enableNotifications && preferences.notifyDisk ? 300 : nil
             case .aiSessions: return watchesAISessions ? 5 : nil
             default: return nil
             }
@@ -204,7 +223,7 @@ class SystemStatsService: ObservableObject {
     private func updateTemperature() {
         let preferences = PreferencesManager.shared
         // Al primo giro il popover è chiuso ma il valore iniziale va letto comunque
-        if !isActive, timers[.temperature] != nil,
+        if !isActive, timers[.temperature] != nil, preferences.menuBarContent != .temperature,
            !preferences.enableNotifications || preferences.tempAlertThreshold <= 0 { return }
 
         sample(.temperature, on: sensorQueue) { [temperatureMonitor] in
@@ -279,7 +298,13 @@ class SystemStatsService: ObservableObject {
     private func updateBattery() {
         sample(.battery, on: infoQueue) { [batteryMonitor] in
             batteryMonitor.getCurrentBatteryInfo()
-        } apply: { [weak self] in self?.batteryInfo = $0 }
+        } apply: { [weak self] battery in
+            guard let self else { return }
+            self.batteryInfo = battery
+            self.alertMonitor.check(id: "battery", label: tr("Batteria scarica"), value: battery.depletion,
+                                    threshold: PreferencesManager.shared.notifyBattery ? AlertMonitor.batteryThreshold : 0,
+                                    text: "\(battery.percentage)%")
+        }
     }
 
     private func updateSystemInfo() {
@@ -295,6 +320,9 @@ class SystemStatsService: ObservableObject {
             guard let self, var volume else { return }
             volume.categories = StorageMonitor.categories(from: self.folderSizes, usedSpace: volume.usedSpace)
             self.storageInfo = volume
+            self.alertMonitor.check(id: "disk", label: tr("Disco quasi pieno"), value: volume.usedPercentage,
+                                    threshold: PreferencesManager.shared.notifyDisk ? AlertMonitor.diskThreshold : 0,
+                                    text: "\(volume.availableFormatted) \(tr("liberi"))")
         }
     }
 

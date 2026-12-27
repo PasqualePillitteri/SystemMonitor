@@ -16,13 +16,13 @@ A menu bar app for macOS that shows CPU, memory, storage, battery, network, Blue
 - Open AI coding sessions (Claude Code, Codex, Gemini, Antigravity, Grok and others) grouped by the app they run in, with project folder, uptime, CPU and RAM. Close them from the list, or add your own tools in Preferences
 - System details with a copy button (serial number, UUIDs and MAC addresses are left out)
 - Quick actions: theme, sleep, keep awake (for one hour, two hours or no limit), restart, shut down, log out
-- Optional CPU and RAM percentages in the menu bar
-- Notifications when CPU or RAM go over a threshold, or when an AI session stops working
+- CPU, RAM, network speed or CPU temperature next to the menu bar icon, if you want them
+- Notifications when CPU or RAM go over a threshold, the disk is almost full, the battery is low, or an AI session stops working
 - Tells you when a new version is out
 - Light and dark theme, compact mode
 - English, Italian, Spanish, French, German, Portuguese
 
-When the popover is closed only CPU and RAM are sampled, plus AI sessions if notifications are on.
+When the popover is closed only CPU and RAM are sampled, plus whatever your notifications and menu bar choice need.
 
 ## Install
 

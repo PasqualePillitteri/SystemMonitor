@@ -27,9 +27,13 @@ class PreferencesManager: ObservableObject {
         static let tempAlertThreshold = "tempAlertThreshold"
         static let enableNotifications = "enableNotifications"
         static let compactMode = "compactMode"
+        static let menuBarContent = "menuBarContent"
+        /// Fino alla 1.4: solo CPU e RAM, sì o no
         static let showPercentInMenuBar = "showPercentInMenuBar"
         static let customAITools = "customAITools"
         static let notifyAISessions = "notifyAISessions"
+        static let notifyDisk = "notifyDisk"
+        static let notifyBattery = "notifyBattery"
         static let checksForUpdates = "checksForUpdates"
     }
 
@@ -101,10 +105,24 @@ class PreferencesManager: ObservableObject {
         }
     }
 
-    /// Mostra CPU e RAM accanto all'icona nella barra dei menu
-    @Published var showPercentInMenuBar: Bool {
+    /// Cosa mostrare accanto all'icona nella barra dei menu
+    @Published var menuBarContent: MenuBarContent {
         didSet {
-            UserDefaults.standard.set(showPercentInMenuBar, forKey: Keys.showPercentInMenuBar)
+            UserDefaults.standard.set(menuBarContent.rawValue, forKey: Keys.menuBarContent)
+        }
+    }
+
+    /// Avvisa quando il disco è quasi pieno (richiede le notifiche attive)
+    @Published var notifyDisk: Bool {
+        didSet {
+            UserDefaults.standard.set(notifyDisk, forKey: Keys.notifyDisk)
+        }
+    }
+
+    /// Avvisa quando la batteria è scarica (richiede le notifiche attive)
+    @Published var notifyBattery: Bool {
+        didSet {
+            UserDefaults.standard.set(notifyBattery, forKey: Keys.notifyBattery)
         }
     }
 
@@ -155,7 +173,11 @@ class PreferencesManager: ObservableObject {
         self.tempAlertThreshold = savedTempAlert
         self.enableNotifications = savedNotifications
         self.compactMode = savedCompact
-        self.showPercentInMenuBar = UserDefaults.standard.bool(forKey: Keys.showPercentInMenuBar)
+        self.menuBarContent = UserDefaults.standard.string(forKey: Keys.menuBarContent).flatMap(MenuBarContent.init)
+            ?? (UserDefaults.standard.bool(forKey: Keys.showPercentInMenuBar) ? .cpuAndMemory : .iconOnly)
+
+        self.notifyDisk = UserDefaults.standard.object(forKey: Keys.notifyDisk) as? Bool ?? true
+        self.notifyBattery = UserDefaults.standard.object(forKey: Keys.notifyBattery) as? Bool ?? true
 
         self.notifyAISessions = UserDefaults.standard.object(forKey: Keys.notifyAISessions) as? Bool ?? true
 
@@ -199,9 +221,11 @@ class PreferencesManager: ObservableObject {
         tempAlertThreshold = 0
         enableNotifications = false
         compactMode = false
-        showPercentInMenuBar = false
+        menuBarContent = .iconOnly
         customAITools = []
         notifyAISessions = true
+        notifyDisk = true
+        notifyBattery = true
         checksForUpdates = true
     }
 
@@ -275,11 +299,63 @@ enum TemperatureUnit: String, CaseIterable {
     }
 }
 
+// MARK: - Menu Bar Content
+
+enum MenuBarContent: String, CaseIterable {
+    case iconOnly, cpuAndMemory, cpu, memory, network, temperature
+
+    var displayName: String {
+        switch self {
+        case .iconOnly: return tr("Solo icona")
+        case .cpuAndMemory: return tr("CPU e RAM")
+        case .cpu: return "CPU"
+        case .memory: return "RAM"
+        case .network: return tr("Velocità di rete")
+        case .temperature: return tr("Temperatura CPU")
+        }
+    }
+
+    func text(cpu: Double, memory: Double, network: NetworkInfo, temperature: TemperatureInfo) -> String? {
+        switch self {
+        case .iconOnly: return nil
+        case .cpuAndMemory: return String(format: "%.0f%%  %.0f%%", cpu, memory)
+        case .cpu: return String(format: "%.0f%%", cpu)
+        case .memory: return String(format: "%.0f%%", memory)
+        case .network: return "↓\(Self.speed(network.downloadSpeed)) ↑\(Self.speed(network.uploadSpeed))"
+        case .temperature: return temperature.cpuTempFormatted
+        }
+    }
+
+    /// Sempre quattro caratteri, così le icone vicine non si spostano a ogni lettura
+    private static func speed(_ bytesPerSecond: Double) -> String {
+        let kilobytes = bytesPerSecond / 1024
+        let megabytes = kilobytes / 1024
+        let text: String
+        if kilobytes < 999.5 {
+            text = String(format: "%.0fK", kilobytes)
+        } else if megabytes < 9.95 {
+            text = String(format: "%.1fM", megabytes)
+        } else {
+            text = String(format: "%.0fM", megabytes)
+        }
+        return String(repeating: "\u{2007}", count: max(0, 4 - text.count)) + text
+    }
+}
+
 // MARK: - Threshold Alerts
 
 /// Invia una notifica quando un valore supera la soglia, una sola volta finché non rientra
 final class AlertMonitor {
+    static let diskThreshold = 90.0
+    /// Riferita a `BatteryInfo.depletion`: 80 corrisponde al 20% di carica
+    static let batteryThreshold = 80.0
+
     private var active: Set<String> = []
+    private let send: (_ id: String, _ body: String) -> Void
+
+    init(send: @escaping (_ id: String, _ body: String) -> Void = { Notifier.send(id: $0, title: "System Monitor", body: $1) }) {
+        self.send = send
+    }
 
     func check(id: String, label: String, value: Double, threshold: Double, text: String) {
         let preferences = PreferencesManager.shared
@@ -290,7 +366,7 @@ final class AlertMonitor {
 
         if value >= threshold {
             guard active.insert(id).inserted else { return }
-            Notifier.send(id: id, title: "System Monitor", body: "\(label): \(text)")
+            send(id, "\(label): \(text)")
         } else if value < threshold - 5 {
             // Margine per evitare notifiche a raffica attorno alla soglia
             active.remove(id)

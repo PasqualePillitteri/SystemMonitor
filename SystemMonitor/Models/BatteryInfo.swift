@@ -38,6 +38,11 @@ struct BatteryInfo {
         }
     }
 
+    /// Quanto manca alla carica completa, 0 se collegata o senza batteria: serve all'avviso di batteria scarica
+    var depletion: Double {
+        isPluggedIn || percentage <= 0 ? 0 : Double(100 - percentage)
+    }
+
     var statusText: String {
         if isCharging {
             return tr("In carica")

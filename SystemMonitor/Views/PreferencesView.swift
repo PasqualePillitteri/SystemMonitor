@@ -369,12 +369,25 @@ struct GeneralSettingsCard: View {
 
                 Divider().background(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
 
-                SettingsToggle(
-                    title: tr("Percentuali nella barra dei menu"),
-                    subtitle: tr("CPU e RAM accanto all'icona"),
-                    isOn: $preferences.showPercentInMenuBar,
-                    isDark: isDark
-                )
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(tr("Barra dei menu"))
+                            .font(.geist(12, weight: .medium))
+                            .foregroundColor(isDark ? .white.opacity(0.9) : Color(hex: "111111"))
+                        Text(tr("Cosa mostrare accanto all'icona"))
+                            .font(.geist(10, weight: .medium))
+                            .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
+                    }
+                    Spacer()
+                    Picker(tr("Barra dei menu"), selection: $preferences.menuBarContent) {
+                        ForEach(MenuBarContent.allCases, id: \.self) { content in
+                            Text(content.displayName).tag(content)
+                        }
+                    }
+                    .labelsHidden()
+                    .pickerStyle(.menu)
+                    .fixedSize()
+                }
 
                 Divider().background(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
 
@@ -480,6 +493,20 @@ struct NotificationSettingsCard: View {
                         title: tr("Sessione AI terminata"),
                         subtitle: tr("Avvisa quando smette di lavorare e aspetta te"),
                         isOn: $preferences.notifyAISessions,
+                        isDark: isDark
+                    )
+
+                    SettingsToggle(
+                        title: tr("Disco quasi pieno"),
+                        subtitle: tr("Quando resta meno del 10% di spazio"),
+                        isOn: $preferences.notifyDisk,
+                        isDark: isDark
+                    )
+
+                    SettingsToggle(
+                        title: tr("Batteria scarica"),
+                        subtitle: tr("Al 20%, senza alimentatore"),
+                        isOn: $preferences.notifyBattery,
                         isDark: isDark
                     )
 

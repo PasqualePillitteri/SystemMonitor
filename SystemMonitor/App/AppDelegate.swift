@@ -66,11 +66,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
             }
             .store(in: &cancellables)
 
-        PreferencesManager.shared.$showPercentInMenuBar
+        // Rete e temperatura hanno letture proprie, più lente o più rapide di quelle di CPU e RAM
+        Publishers.Merge3(PreferencesManager.shared.$menuBarContent.map { _ in },
+                          systemStatsService.$networkInfo.map { _ in },
+                          systemStatsService.$temperatureInfo.map { _ in })
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] in
                 guard let self else { return }
-                self.updateStatusBarIcon(cpuUsage: self.systemStatsService.cpuUsage.totalUsage,
+                self.updateStatusBarText(cpuUsage: self.systemStatsService.cpuUsage.totalUsage,
                                          memoryUsage: self.systemStatsService.memoryUsage.usedPercentage)
             }
             .store(in: &cancellables)
@@ -350,18 +353,25 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
             }
         }
 
-        if PreferencesManager.shared.showPercentInMenuBar {
-            button.imagePosition = .imageLeading
-            button.attributedTitle = NSAttributedString(
-                string: String(format: " %.0f%%  %.0f%%", cpuUsage, memoryUsage),
-                attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)]
-            )
-        } else {
-            button.imagePosition = .imageOnly
-            button.title = ""
-        }
+        updateStatusBarText(cpuUsage: cpuUsage, memoryUsage: memoryUsage)
 
         // Tooltip with current stats
         button.toolTip = String(format: "CPU: %.1f%% | RAM: %.1f%%", cpuUsage, memoryUsage)
+    }
+
+    private func updateStatusBarText(cpuUsage: Double, memoryUsage: Double) {
+        guard let button = statusItem.button else { return }
+
+        let text = PreferencesManager.shared.menuBarContent.text(
+            cpu: cpuUsage, memory: memoryUsage,
+            network: systemStatsService.networkInfo, temperature: systemStatsService.temperatureInfo
+        ).map { " " + $0 } ?? ""
+        guard button.title != text || text.isEmpty else { return }
+
+        button.imagePosition = text.isEmpty ? .imageOnly : .imageLeading
+        button.attributedTitle = NSAttributedString(
+            string: text,
+            attributes: [.font: NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)]
+        )
     }
 }

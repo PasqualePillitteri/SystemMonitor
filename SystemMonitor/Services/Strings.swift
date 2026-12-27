@@ -1541,8 +1541,6 @@ private let italianKeyed: [String: [AppLanguage: String]] = [
     "Memoria vincolata": [.english: "Wired Memory", .spanish: "Memoria residente", .french: "Mémoire câblée", .german: "Reservierter Speicher", .portuguese: "Memória residente"],
     "Compressa": [.english: "Compressed", .spanish: "Comprimida", .french: "Compressée", .german: "Komprimiert", .portuguese: "Comprimida"],
     "Notifiche disattivate: apri Impostazioni di Sistema": [.english: "Notifications are off: open System Settings", .spanish: "Notificaciones desactivadas: abre Ajustes del Sistema", .french: "Notifications désactivées : ouvrez Réglages Système", .german: "Mitteilungen deaktiviert: Systemeinstellungen öffnen", .portuguese: "Notificações desativadas: abra os Ajustes do Sistema"],
-    "Percentuali nella barra dei menu": [.english: "Percentages in menu bar", .spanish: "Porcentajes en la barra de menús", .french: "Pourcentages dans la barre des menus", .german: "Prozentwerte in der Menüleiste", .portuguese: "Porcentagens na barra de menus"],
-    "CPU e RAM accanto all'icona": [.english: "CPU and RAM next to the icon", .spanish: "CPU y RAM junto al icono", .french: "CPU et RAM à côté de l'icône", .german: "CPU und RAM neben dem Symbol", .portuguese: "CPU e RAM ao lado do ícone"],
     "Errore sconosciuto": [.english: "Unknown error", .spanish: "Error desconocido", .french: "Erreur inconnue", .german: "Unbekannter Fehler", .portuguese: "Erro desconhecido"],
     "Impossibile eseguire lo script": [.english: "Unable to run the script", .spanish: "No se puede ejecutar el script", .french: "Impossible d'exécuter le script", .german: "Skript kann nicht ausgeführt werden", .portuguese: "Não foi possível executar o script"],
     "Dispositivo sconosciuto": [.english: "Unknown device", .spanish: "Dispositivo desconocido", .french: "Appareil inconnu", .german: "Unbekanntes Gerät", .portuguese: "Dispositivo desconhecido"],
@@ -1584,7 +1582,18 @@ private let italianKeyed: [String: [AppLanguage: String]] = [
     "Ignora questa versione": [.english: "Skip this version", .spanish: "Omitir esta versión", .french: "Ignorer cette version", .german: "Diese Version überspringen", .portuguese: "Ignorar esta versão"],
     "System Monitor è aggiornato": [.english: "System Monitor is up to date", .spanish: "System Monitor está actualizado", .french: "System Monitor est à jour", .german: "System Monitor ist aktuell", .portuguese: "O System Monitor está atualizado"],
     "Impossibile controllare gli aggiornamenti": [.english: "Unable to check for updates", .spanish: "No se pueden buscar actualizaciones", .french: "Impossible de rechercher les mises à jour", .german: "Updatesuche nicht möglich", .portuguese: "Não foi possível buscar atualizações"],
-    "Controlla la connessione e riprova.": [.english: "Check your connection and try again.", .spanish: "Comprueba la conexión e inténtalo de nuevo.", .french: "Vérifiez votre connexion et réessayez.", .german: "Prüfe die Verbindung und versuche es erneut.", .portuguese: "Verifique a conexão e tente novamente."]
+    "Controlla la connessione e riprova.": [.english: "Check your connection and try again.", .spanish: "Comprueba la conexión e inténtalo de nuevo.", .french: "Vérifiez votre connexion et réessayez.", .german: "Prüfe die Verbindung und versuche es erneut.", .portuguese: "Verifique a conexão e tente novamente."],
+    "Barra dei menu": [.english: "Menu bar", .spanish: "Barra de menús", .french: "Barre des menus", .german: "Menüleiste", .portuguese: "Barra de menus"],
+    "Cosa mostrare accanto all'icona": [.english: "What to show next to the icon", .spanish: "Qué mostrar junto al icono", .french: "Quoi afficher à côté de l'icône", .german: "Was neben dem Symbol erscheint", .portuguese: "O que mostrar ao lado do ícone"],
+    "Solo icona": [.english: "Icon only", .spanish: "Solo icono", .french: "Icône seule", .german: "Nur Symbol", .portuguese: "Só o ícone"],
+    "CPU e RAM": [.english: "CPU and RAM", .spanish: "CPU y RAM", .french: "CPU et RAM", .german: "CPU und RAM", .portuguese: "CPU e RAM"],
+    "Velocità di rete": [.english: "Network speed", .spanish: "Velocidad de red", .french: "Débit réseau", .german: "Netzwerktempo", .portuguese: "Velocidade da rede"],
+    "Temperatura CPU": [.english: "CPU temperature", .spanish: "Temperatura de la CPU", .french: "Température CPU", .german: "CPU-Temperatur", .portuguese: "Temperatura da CPU"],
+    "Disco quasi pieno": [.english: "Disk almost full", .spanish: "Disco casi lleno", .french: "Disque presque plein", .german: "Festplatte fast voll", .portuguese: "Disco quase cheio"],
+    "Quando resta meno del 10% di spazio": [.english: "When less than 10% is free", .spanish: "Cuando queda menos del 10 % libre", .french: "Quand il reste moins de 10 % d'espace", .german: "Wenn weniger als 10 % frei sind", .portuguese: "Quando resta menos de 10% de espaço"],
+    "Batteria scarica": [.english: "Low battery", .spanish: "Batería baja", .french: "Batterie faible", .german: "Batterie schwach", .portuguese: "Bateria fraca"],
+    "Al 20%, senza alimentatore": [.english: "At 20%, when not plugged in", .spanish: "Al 20 %, sin el adaptador", .french: "À 20 %, sans adaptateur secteur", .german: "Bei 20 %, ohne Netzteil", .portuguese: "A 20%, sem o carregador"],
+    "liberi": [.english: "free", .spanish: "libres", .french: "libres", .german: "frei", .portuguese: "livres"]
 ]
 
 /// Traduce un testo italiano; se manca dalla tabella lo restituisce invariato
