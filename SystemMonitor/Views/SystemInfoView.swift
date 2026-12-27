@@ -364,7 +364,7 @@ struct SystemInfoView: View {
 
                     // Quick Stats Bar
                     HStack(spacing: 0) {
-                        quickStatItem(icon: "cpu", label: chipShortName, value: "\(cpuCores) core")
+                        quickStatItem(icon: "cpu", label: chipShortName, value: LocalizationManager.shared.string(.cores(cpuCores)))
                         statDivider
                         quickStatItem(icon: "memorychip", label: "RAM", value: statsService.memoryUsage.totalFormatted)
                         statDivider

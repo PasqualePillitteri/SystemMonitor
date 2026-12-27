@@ -788,7 +788,34 @@ struct SettingsToggle: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .toggleStyle(SwitchToggleStyle(tint: Color(hex: "6b7280")))
+        .toggleStyle(AccentSwitchStyle())
+    }
+}
+
+/// L'interruttore di sistema diventa grigio quando la finestra non è attiva, e acceso e spento si confondono
+struct AccentSwitchStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(action: { configuration.isOn.toggle() }) {
+            HStack(spacing: 0) {
+                configuration.label
+
+                Capsule()
+                    .fill(configuration.isOn ? Color(hex: "0099e5") : Color.primary.opacity(0.18))
+                    .frame(width: 38, height: 22)
+                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
+                        Circle()
+                            .fill(Color.white)
+                            .shadow(color: .black.opacity(0.25), radius: 1, x: 0, y: 1)
+                            .padding(2)
+                    }
+                    .animation(ThemeManager.shared.reduceAnimations ? nil : .easeOut(duration: 0.15), value: configuration.isOn)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityRepresentation {
+            Toggle(isOn: configuration.$isOn) { configuration.label }
+        }
     }
 }
 

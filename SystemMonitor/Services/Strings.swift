@@ -20,7 +20,7 @@ extension L10nKey {
         case .storage: return "Storage"
         case .battery: return "Battery"
         case .network: return "Wi-Fi"
-        case .bluetooth: return "BT"
+        case .bluetooth: return "Bluetooth"
         case .systemInfo: return "Info"
         case .processes: return "Apps"
         case .temperature: return "Temp"
@@ -50,7 +50,7 @@ extension L10nKey {
 
         // CPU View
         case .cpuUsage: return "CPU Usage"
-        case .cores(let count): return "\(count) Cores"
+        case .cores(let count): return "\(count) cores"
         case .user: return "User"
         case .system: return "System"
         case .idle: return "Idle"
@@ -254,7 +254,7 @@ extension L10nKey {
         case .storage: return "Disco"
         case .battery: return "Batteria"
         case .network: return "Wi-Fi"
-        case .bluetooth: return "BT"
+        case .bluetooth: return "Bluetooth"
         case .systemInfo: return "Info"
         case .processes: return "App"
         case .temperature: return "Temp"
@@ -284,7 +284,7 @@ extension L10nKey {
 
         // CPU View
         case .cpuUsage: return "Utilizzo CPU"
-        case .cores(let count): return "\(count) Core"
+        case .cores(let count): return "\(count) core"
         case .user: return "Utente"
         case .system: return "Sistema"
         case .idle: return "Inattivo"
@@ -488,7 +488,7 @@ extension L10nKey {
         case .storage: return "Disco"
         case .battery: return "Batería"
         case .network: return "Wi-Fi"
-        case .bluetooth: return "BT"
+        case .bluetooth: return "Bluetooth"
         case .systemInfo: return "Info"
         case .processes: return "Apps"
         case .temperature: return "Temp"
@@ -518,7 +518,7 @@ extension L10nKey {
 
         // CPU View
         case .cpuUsage: return "Uso de CPU"
-        case .cores(let count): return "\(count) Núcleos"
+        case .cores(let count): return "\(count) núcleos"
         case .user: return "Usuario"
         case .system: return "Sistema"
         case .idle: return "Inactivo"
@@ -722,7 +722,7 @@ extension L10nKey {
         case .storage: return "Disque"
         case .battery: return "Batterie"
         case .network: return "Wi-Fi"
-        case .bluetooth: return "BT"
+        case .bluetooth: return "Bluetooth"
         case .systemInfo: return "Info"
         case .processes: return "Apps"
         case .temperature: return "Temp"
@@ -752,7 +752,7 @@ extension L10nKey {
 
         // CPU View
         case .cpuUsage: return "Utilisation CPU"
-        case .cores(let count): return "\(count) Cœurs"
+        case .cores(let count): return "\(count) cœurs"
         case .user: return "Utilisateur"
         case .system: return "Système"
         case .idle: return "Inactif"
@@ -956,7 +956,7 @@ extension L10nKey {
         case .storage: return "Speicher"
         case .battery: return "Batterie"
         case .network: return "Wi-Fi"
-        case .bluetooth: return "BT"
+        case .bluetooth: return "Bluetooth"
         case .systemInfo: return "Info"
         case .processes: return "Apps"
         case .temperature: return "Temp"
@@ -1190,7 +1190,7 @@ extension L10nKey {
         case .storage: return "Disco"
         case .battery: return "Bateria"
         case .network: return "Wi-Fi"
-        case .bluetooth: return "BT"
+        case .bluetooth: return "Bluetooth"
         case .systemInfo: return "Info"
         case .processes: return "Apps"
         case .temperature: return "Temp"
@@ -1220,7 +1220,7 @@ extension L10nKey {
 
         // CPU View
         case .cpuUsage: return "Uso da CPU"
-        case .cores(let count): return "\(count) Núcleos"
+        case .cores(let count): return "\(count) núcleos"
         case .user: return "Usuário"
         case .system: return "Sistema"
         case .idle: return "Inativo"

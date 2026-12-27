@@ -446,7 +446,7 @@ struct PowerSettingToggleRow: View {
     var body: some View {
         PowerSettingRow(icon: icon, title: title, subtitle: subtitle, color: color) {
             Toggle("", isOn: .constant(isOn))
-                .toggleStyle(SwitchToggleStyle(tint: Color(hex: "34d399")))
+                .toggleStyle(AccentSwitchStyle())
                 .labelsHidden()
                 .scaleEffect(0.8)
                 .disabled(true)

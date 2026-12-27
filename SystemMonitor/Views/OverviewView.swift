@@ -42,6 +42,8 @@ struct OverviewView: View {
                 selectedTab = .systemInfo
             }
 
+            QuickActionsBar(actions: [.settings, .darkMode, .sleep, .preventSleep], isDark: isDark)
+
             // MARK: - App Attive e App Recenti (affiancate)
             HStack(spacing: 10) {
                 ActivityMiniCard(
@@ -84,7 +86,8 @@ struct OverviewView: View {
                     icon: "cpu",
                     title: "CPU",
                     value: String(format: "%.0f%%", statsService.cpuUsage.totalUsage),
-                    subtitle: "\(statsService.temperatureInfo.cpuTempFormatted) • \(statsService.systemInfo.cpuCores) core",
+                    subtitle: "\(statsService.temperatureInfo.cpuTempFormatted) • \(LocalizationManager.shared.string(.cores(statsService.systemInfo.cpuCores)))",
+                    progress: statsService.cpuUsage.totalUsage,
                     color: cpuColor,
                     isDark: isDark
                 ) { selectedTab = .cpu }
@@ -96,6 +99,7 @@ struct OverviewView: View {
                     value: String(format: "%.0f%%", statsService.memoryUsage.usedPercentage),
                     subtitle: "\(statsService.memoryUsage.usedFormatted) / \(statsService.memoryUsage.totalFormatted)",
                     valueSubtitle: "\(statsService.memoryUsage.freeFormatted) \(LocalizationManager.shared.string(.free))",
+                    progress: statsService.memoryUsage.usedPercentage,
                     color: memoryStatusColor,
                     isDark: isDark
                 ) { selectedTab = .memory }
@@ -107,6 +111,7 @@ struct OverviewView: View {
                     value: String(format: "%.0f%%", 100 - statsService.storageInfo.availablePercentage),
                     subtitle: "\(statsService.storageInfo.usedFormatted) / \(statsService.storageInfo.totalFormatted)",
                     valueSubtitle: "\(statsService.storageInfo.availableFormatted) \(LocalizationManager.shared.string(.free))",
+                    progress: statsService.storageInfo.usedPercentage,
                     color: storageColor,
                     isDark: isDark
                 ) { selectedTab = .storage }
@@ -117,6 +122,7 @@ struct OverviewView: View {
                     title: LocalizationManager.shared.string(.battery),
                     value: hasBattery ? "\(statsService.batteryInfo.percentage)%" : "AC",
                     subtitle: batterySubtitle,
+                    progress: hasBattery ? Double(statsService.batteryInfo.percentage) : nil,
                     color: batteryColor,
                     isDark: isDark
                 ) { selectedTab = .battery }
@@ -137,8 +143,7 @@ struct OverviewView: View {
                 }
             }
 
-            // MARK: - Quick Actions
-            QuickActionsBar(isDark: isDark, selectedTab: $selectedTab)
+            QuickActionsBar(actions: [.restart, .shutdown, .logout], isDark: isDark)
         }
     }
 
@@ -362,7 +367,7 @@ struct MacInfoHeader: View {
                     quickStatItem(
                         icon: "cpu",
                         label: chipShortName,
-                        value: "\(systemInfo.cpuCores) core",
+                        value: LocalizationManager.shared.string(.cores(systemInfo.cpuCores)),
                         showDivider: true
                     )
 
@@ -511,6 +516,7 @@ struct CompactMetricCard: View {
     let value: String
     var subtitle: String? = nil
     var valueSubtitle: String? = nil  // Sotto il valore grande
+    var progress: Double? = nil
     let color: Color
     let isDark: Bool
     let action: () -> Void
@@ -521,9 +527,14 @@ struct CompactMetricCard: View {
     // Method colors
     private let methodGray = Color(hex: "E4E4E4")
 
+    /// Blu finché tutto è normale, poi il colore dell'avviso
+    private var barColor: Color {
+        color == .alertWarning || color == .alertCritical ? color : Color(hex: "0099e5")
+    }
+
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 5) {
                 HStack(alignment: .top) {
                     // Flat icon style
                     ZStack {
@@ -558,6 +569,15 @@ struct CompactMetricCard: View {
                 // Altezza fissa: le card senza seconda riga restano allineate alle altre
                 .frame(height: 38, alignment: .top)
 
+                GeometryReader { geometry in
+                    if let progress {
+                        Capsule().fill(Color.primary.opacity(0.1))
+                        Capsule().fill(barColor)
+                            .frame(width: geometry.size.width * min(max(progress / 100, 0), 1))
+                    }
+                }
+                .frame(height: 3)
+
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.geist(13, weight: .semibold))
@@ -572,8 +592,8 @@ struct CompactMetricCard: View {
                     }
                 }
             }
-            .padding(12)
-            .frame(height: 98)
+            .padding(.horizontal, 12)
+            .frame(height: 104)
             .background(
                 RoundedRectangle(cornerRadius: 16)
                     .fill(isDark
@@ -772,6 +792,7 @@ struct DevicesMiniCard: View {
                     Text(LocalizationManager.shared.string(.bluetooth))
                         .font(.geist(12, weight: .semibold))
                         .foregroundColor(titleColor)
+                        .lineLimit(1)
 
                     if devices.isEmpty {
                         Text(LocalizationManager.shared.string(.noDevice))
@@ -909,8 +930,8 @@ struct ActivityMiniCard: View {
 // MARK: - Quick Actions Bar
 
 struct QuickActionsBar: View {
+    let actions: [QuickAction]
     let isDark: Bool
-    @Binding var selectedTab: MonitorTab
     @State private var hoveredAction: QuickAction?
     @State private var isChoosingDuration = false
     @ObservedObject private var noSleep = NoSleepController.shared
@@ -942,23 +963,8 @@ struct QuickActionsBar: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            // Prima riga: Impostazioni, Tema, Standby, No Standby
-            HStack(spacing: 8) {
-                quickActionButton(.settings)
-                quickActionButton(.darkMode)
-                quickActionButton(.sleep)
-                quickActionButton(.preventSleep)
-            }
-
-            Spacer().frame(height: 8)
-
-            // Seconda riga: Riavvia, Spegni, Logout
-            HStack(spacing: 8) {
-                quickActionButton(.restart)
-                quickActionButton(.shutdown)
-                quickActionButton(.logout)
-            }
+        HStack(spacing: 8) {
+            ForEach(actions, id: \.self) { quickActionButton($0) }
         }
         .onAppear(perform: noSleep.refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSPopover.willShowNotification)) { _ in
@@ -972,7 +978,7 @@ struct QuickActionsBar: View {
         } message: {
             Text(tr("Il Mac resta attivo anche a coperchio chiuso. A batteria lo standby torna da solo quando la carica scende al 15%."))
         }
-        .padding(12)
+        .padding(4)
         .background(
             RoundedRectangle(cornerRadius: 14)
                 .fill(isDark
@@ -998,6 +1004,7 @@ struct QuickActionsBar: View {
             VStack(spacing: 4) {
                 Image(systemName: action.icon)
                     .font(.system(size: 14, weight: .medium))
+                    .frame(height: 18)
                     .foregroundColor(
                         highlight
                             ? (isDanger ? Color.red : accentBlue)

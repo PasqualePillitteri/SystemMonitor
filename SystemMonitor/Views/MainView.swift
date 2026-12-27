@@ -18,7 +18,7 @@ struct MainView: View {
     @ObservedObject private var localization = LocalizationManager.shared
 
     static func size(compact: Bool) -> NSSize {
-        NSSize(width: 440, height: compact ? 440 : 560)
+        NSSize(width: 440, height: compact ? 440 : 630)
     }
 
     private var isDark: Bool {
@@ -345,87 +345,51 @@ struct FooterView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            if !PreferencesManager.shared.compactMode {
-            // Status row
-            HStack {
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(systemStatus.color)
-                        .frame(width: 8, height: 8)
+        HStack(spacing: 14) {
+            HStack(spacing: 6) {
+                Circle()
+                    .fill(systemStatus.color)
+                    .frame(width: 8, height: 8)
 
-                    Text(systemStatus.text)
-                        .font(.geist(11, weight: .medium))
-                        .foregroundColor(systemStatus.color)
-                }
-
-                Spacer()
-
-                Text(LocalizationManager.shared.string(.updatedEvery(String(format: "%.1fs", PreferencesManager.shared.refreshInterval))))
-                    .font(.geist(10, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
+                Text(systemStatus.text)
+                    .font(.geist(11, weight: .medium))
+                    .foregroundColor(systemStatus.color)
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 10)
+            .help(LocalizationManager.shared.string(.updatedEvery(String(format: "%.1fs", PreferencesManager.shared.refreshInterval))))
 
-            // Divider
-            Rectangle()
-                .fill(Color(hex: "3a3a3a").opacity(isDark ? 0.8 : 0.3))
-                .frame(height: 1)
+            Spacer()
+
+            link("https://pasqualepillitteri.it") {
+                Text("pasqualepillitteri.it")
+                    .font(.geist(10, weight: .semibold))
+                    .foregroundColor(methodOrange)
             }
+            .help(LocalizationManager.shared.string(.customSoftware))
 
-            // Signature row with orange accent
-            HStack(spacing: 0) {
-                // Website link
-                Button(action: {
-                    if let url = URL(string: "https://pasqualepillitteri.it") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }) {
-                    HStack(spacing: 6) {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: 10))
-                            .foregroundColor(methodOrange)
+            link("https://paypal.me/pasqualepillitteri") {
+                HStack(spacing: 5) {
+                    Image(systemName: "cup.and.saucer.fill")
+                        .font(.system(size: 10))
+                        .foregroundColor(methodOrange)
 
-                        Text(LocalizationManager.shared.string(.customSoftware))
-                            .font(.geist(10, weight: .medium))
-                            .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
-
-                        Text("•")
-                            .font(.geist(9))
-                            .foregroundColor(isDark ? methodGray.opacity(0.3) : Color(hex: "6b7280"))
-
-                        Text("pasqualepillitteri.it")
-                            .font(.geist(10, weight: .semibold))
-                            .foregroundColor(methodOrange)
-                    }
+                    Text(LocalizationManager.shared.string(.buyCoffee))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
                 }
-                .buttonStyle(.plain)
-
-                Spacer()
-
-                // Buy me a coffee link
-                Button(action: {
-                    if let url = URL(string: "https://paypal.me/pasqualepillitteri") {
-                        NSWorkspace.shared.open(url)
-                    }
-                }) {
-                    HStack(spacing: 5) {
-                        Image(systemName: "cup.and.saucer.fill")
-                            .font(.system(size: 10))
-                            .foregroundColor(methodOrange)
-
-                        Text(LocalizationManager.shared.string(.buyCoffee))
-                            .font(.geist(10, weight: .medium))
-                            .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
-                    }
-                }
-                .buttonStyle(.plain)
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 9)
         .background(isDark ? Color(hex: "0a0a0a") : Color.white.opacity(0.8))
+    }
+
+    private func link<Label: View>(_ address: String, @ViewBuilder label: () -> Label) -> some View {
+        Button(action: {
+            if let url = URL(string: address) {
+                NSWorkspace.shared.open(url)
+            }
+        }, label: label)
+        .buttonStyle(.plain)
     }
 }
 
