@@ -30,6 +30,7 @@ class PreferencesManager: ObservableObject {
         static let showPercentInMenuBar = "showPercentInMenuBar"
         static let customAITools = "customAITools"
         static let notifyAISessions = "notifyAISessions"
+        static let checksForUpdates = "checksForUpdates"
     }
 
     // MARK: - Published Properties
@@ -114,6 +115,13 @@ class PreferencesManager: ObservableObject {
         }
     }
 
+    /// Cerca una nuova versione su GitHub una volta al giorno
+    @Published var checksForUpdates: Bool {
+        didSet {
+            UserDefaults.standard.set(checksForUpdates, forKey: Keys.checksForUpdates)
+        }
+    }
+
     /// Strumenti AI aggiunti dall'utente, salvati come comando → nome
     @Published var customAITools: [AITool] {
         didSet {
@@ -150,6 +158,8 @@ class PreferencesManager: ObservableObject {
         self.showPercentInMenuBar = UserDefaults.standard.bool(forKey: Keys.showPercentInMenuBar)
 
         self.notifyAISessions = UserDefaults.standard.object(forKey: Keys.notifyAISessions) as? Bool ?? true
+
+        self.checksForUpdates = UserDefaults.standard.object(forKey: Keys.checksForUpdates) as? Bool ?? true
 
         let savedTools = UserDefaults.standard.array(forKey: Keys.customAITools) as? [[String]] ?? []
         self.customAITools = savedTools.compactMap { $0.count == 2 ? AITool.custom(name: $0[1], command: $0[0]) : nil }
@@ -192,6 +202,7 @@ class PreferencesManager: ObservableObject {
         showPercentInMenuBar = false
         customAITools = []
         notifyAISessions = true
+        checksForUpdates = true
     }
 
     private func updateLaunchAtLogin() {

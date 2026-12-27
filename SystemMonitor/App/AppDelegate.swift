@@ -95,6 +95,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
 
         // Start monitoring
         systemStatsService.startMonitoring()
+
+        UpdateChecker.shared.checkIfNeeded()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -122,6 +124,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
 
     func popoverWillShow(_ notification: Notification) {
         systemStatsService.setActive(true)
+        UpdateChecker.shared.checkIfNeeded()
 
         // Chiude il popover al clic fuori dall'app
         removeEventMonitor()
@@ -164,6 +167,14 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
         )
         aboutItem.target = self
         statusBarMenu.addItem(aboutItem)
+
+        let updatesItem = NSMenuItem(
+            title: tr("Controlla aggiornamenti..."),
+            action: #selector(checkForUpdates),
+            keyEquivalent: ""
+        )
+        updatesItem.target = self
+        statusBarMenu.addItem(updatesItem)
 
         // Sito web
         let websiteItem = NSMenuItem(
@@ -255,6 +266,29 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
         alert.alertStyle = .informational
         alert.addButton(withTitle: "OK")
         alert.runModal()
+    }
+
+    @objc func checkForUpdates() {
+        UpdateChecker.shared.check { outcome in
+            let alert = NSAlert()
+            var page: URL?
+            switch outcome {
+            case .available(let release):
+                page = release.page
+                alert.messageText = tr("Nuova versione disponibile") + ": \(release.version)"
+                alert.addButton(withTitle: tr("Scarica"))
+                alert.addButton(withTitle: LocalizationManager.shared.string(.cancel))
+            case .upToDate:
+                alert.messageText = tr("System Monitor è aggiornato")
+            case .failed:
+                alert.messageText = tr("Impossibile controllare gli aggiornamenti")
+                alert.informativeText = tr("Controlla la connessione e riprova.")
+            }
+            NSApp.activate(ignoringOtherApps: true)
+            if alert.runModal() == .alertFirstButtonReturn, let page {
+                NSWorkspace.shared.open(page)
+            }
+        }
     }
 
     @objc func openWebsite() {

@@ -375,6 +375,15 @@ struct GeneralSettingsCard: View {
                     isOn: $preferences.showPercentInMenuBar,
                     isDark: isDark
                 )
+
+                Divider().background(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
+
+                SettingsToggle(
+                    title: tr("Controlla aggiornamenti"),
+                    subtitle: tr("Una volta al giorno, su GitHub"),
+                    isOn: $preferences.checksForUpdates,
+                    isDark: isDark
+                )
             }
         }
     }

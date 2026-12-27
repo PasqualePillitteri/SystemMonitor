@@ -11,6 +11,7 @@ struct OverviewView: View {
     @ObservedObject var statsService: SystemStatsService
     @Binding var selectedTab: MonitorTab
     @ObservedObject private var themeManager = ThemeManager.shared
+    @ObservedObject private var updateChecker = UpdateChecker.shared
     @Environment(\.colorScheme) private var colorScheme
 
     private var isDark: Bool {
@@ -27,6 +28,10 @@ struct OverviewView: View {
 
     var body: some View {
         VStack(spacing: 10) {
+            if let release = updateChecker.available {
+                UpdateBanner(release: release) { updateChecker.skip(release) }
+            }
+
             // MARK: - Mac Info Header
             MacInfoHeader(
                 systemInfo: statsService.systemInfo,
@@ -181,6 +186,45 @@ struct OverviewView: View {
             return "\(time) • \(cycles) \(tr("cicli"))"
         }
         return time
+    }
+}
+
+// MARK: - Update Banner
+
+struct UpdateBanner: View {
+    let release: AppRelease
+    let onSkip: () -> Void
+    private let accent = Color(hex: "0099e5")
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "arrow.down.circle.fill")
+                .font(.system(size: 14))
+                .foregroundColor(accent)
+            Text(tr("Nuova versione disponibile") + ": \(release.version)")
+                .font(.geist(11, weight: .semibold))
+                .foregroundColor(.primary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+            Spacer(minLength: 8)
+            Button(tr("Scarica")) { NSWorkspace.shared.open(release.page) }
+                .font(.geist(11, weight: .bold))
+                .foregroundColor(accent)
+            Button(action: onSkip) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 9, weight: .bold))
+                    .foregroundColor(.secondary)
+                    .padding(4)
+                    .contentShape(Rectangle())
+            }
+            .help(tr("Ignora questa versione"))
+            .accessibilityLabel(tr("Ignora questa versione"))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .background(RoundedRectangle(cornerRadius: 10).fill(accent.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(accent.opacity(0.35), lineWidth: 1))
     }
 }
 

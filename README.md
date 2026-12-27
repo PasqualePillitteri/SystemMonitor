@@ -14,6 +14,7 @@ A menu bar app for macOS that shows CPU, memory, storage, battery, network, Blue
 - Quick actions: theme, sleep, keep awake (for one hour, two hours or no limit), restart, shut down, log out
 - Optional CPU and RAM percentages in the menu bar
 - Notifications when CPU or RAM go over a threshold, or when an AI session stops working
+- Tells you when a new version is out
 - Light and dark theme, compact mode
 - English, Italian, Spanish, French, German, Portuguese
 
@@ -33,6 +34,7 @@ The app is signed and notarized by Apple.
 - AI sessions are found by looking at running processes. Working or idle is a guess based on CPU usage; conversations are never read.
 - Freeing memory and keeping the Mac awake ask for an administrator password. On battery, keep awake turns itself off at 15%.
 - The app is not sandboxed, because these features need system tools such as `pmset` and `purge`.
+- Once a day the app asks GitHub for the latest release number. You can turn this off in Preferences.
 
 ## Build
 
