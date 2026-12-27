@@ -8,6 +8,7 @@ A menu bar app for macOS that shows CPU, memory, storage, battery, network, Blue
 
 - CPU, RAM, disk, battery, Wi-Fi speed and Bluetooth devices in one popover
 - Running apps with force quit, recent files and apps
+- Open AI coding sessions (Claude Code, Codex, Gemini, Antigravity, Grok and others) with project folder, uptime, CPU and RAM
 - System details with a copy button (serial number, UUIDs and MAC addresses are left out)
 - Quick actions: theme, sleep, keep awake, restart, shut down, log out
 - Optional CPU and RAM percentages in the menu bar
@@ -28,6 +29,7 @@ The app is not notarized, so macOS blocks it the first time. Open it once, then 
 ## Notes
 
 - On Apple Silicon, CPU and GPU temperatures are estimates based on battery temperature and load. They are marked with `~` and do not trigger alerts.
+- AI sessions are found by looking at running processes. Working or idle is a guess based on CPU usage; conversations are never read.
 - Freeing memory and keeping the Mac awake ask for an administrator password.
 - The app is not sandboxed, because these features need system tools such as `pmset` and `purge`.
 

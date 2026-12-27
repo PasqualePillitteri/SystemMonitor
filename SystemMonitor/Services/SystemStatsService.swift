@@ -21,11 +21,13 @@ class SystemStatsService: ObservableObject {
     @Published var systemInfo: SystemInfoData = .zero
     @Published var temperatureInfo = TemperatureInfo(hasFans: false, isEstimated: true)
 
+    @Published var aiSessions: [AISession] = []
+
     /// true mentre il popover è visibile
     @Published private(set) var isActive = false
 
     private enum Source: CaseIterable {
-        case stats, temperature, network, bluetooth, battery, storage, folders, systemInfo
+        case stats, temperature, network, bluetooth, battery, storage, folders, systemInfo, aiSessions
     }
 
     private let cpuMonitor = CPUMonitor()
@@ -36,6 +38,7 @@ class SystemStatsService: ObservableObject {
     private let networkMonitor = NetworkMonitor()
     private let systemInfoMonitor = SystemInfoMonitor()
     private let temperatureMonitor = TemperatureMonitor()
+    private let aiSessionMonitor = AISessionMonitor()
     private let alertMonitor = AlertMonitor()
 
     // I monitor con stato vengono toccati solo dalla propria coda seriale
@@ -44,6 +47,8 @@ class SystemStatsService: ObservableObject {
     private let bluetoothQueue = DispatchQueue(label: "SystemMonitor.bluetooth", qos: .utility)
     private let infoQueue = DispatchQueue(label: "SystemMonitor.info", qos: .utility)
     private let folderQueue = DispatchQueue(label: "SystemMonitor.folders", qos: .utility)
+
+    private let sessionQueue = DispatchQueue(label: "SystemMonitor.aiSessions", qos: .utility)
 
     private let historyMaxCount = 60
     private let folderScanMaxAge: TimeInterval = 1800
@@ -107,6 +112,7 @@ class SystemStatsService: ObservableObject {
         switch source {
         case .stats: return statsInterval
         case .network: return 1
+        case .aiSessions: return 3
         case .temperature, .bluetooth: return 5
         case .battery: return 30
         case .storage, .folders, .systemInfo: return 60
@@ -135,6 +141,7 @@ class SystemStatsService: ObservableObject {
         case .storage: updateStorage()
         case .folders: updateFolders()
         case .systemInfo: updateSystemInfo()
+        case .aiSessions: updateAISessions()
         }
     }
 
@@ -201,6 +208,12 @@ class SystemStatsService: ObservableObject {
         sample(.network, on: networkQueue) { [networkMonitor] in
             networkMonitor.getNetworkInfo()
         } apply: { [weak self] in self?.networkInfo = $0 }
+    }
+
+    private func updateAISessions() {
+        sample(.aiSessions, on: sessionQueue) { [aiSessionMonitor] in
+            aiSessionMonitor.getSessions()
+        } apply: { [weak self] in self?.aiSessions = $0 }
     }
 
     private func updateBluetooth() {

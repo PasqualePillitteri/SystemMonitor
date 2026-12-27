@@ -102,6 +102,12 @@ struct MainView: View {
                                 insertion: .move(edge: .trailing).combined(with: .opacity),
                                 removal: .move(edge: .leading).combined(with: .opacity)
                             ))
+                    case .aiSessions:
+                        AISessionsView(statsService: statsService)
+                            .transition(.asymmetric(
+                                insertion: .move(edge: .trailing).combined(with: .opacity),
+                                removal: .move(edge: .leading).combined(with: .opacity)
+                            ))
                     case .recentItems:
                         RecentItemsView()
                             .transition(.asymmetric(
@@ -161,6 +167,7 @@ enum MonitorTab: String, CaseIterable {
     case processes
     case temperature
     case recentItems
+    case aiSessions
 
     var localizedName: String {
         let l10n = LocalizationManager.shared
@@ -176,6 +183,7 @@ enum MonitorTab: String, CaseIterable {
         case .processes: return l10n.string(.processes)
         case .temperature: return l10n.string(.temperature)
         case .recentItems: return tr("Recenti")
+        case .aiSessions: return tr("Sessioni AI")
         }
     }
 
@@ -192,6 +200,7 @@ enum MonitorTab: String, CaseIterable {
         case .processes: return "list.bullet.rectangle"
         case .temperature: return "thermometer.medium"
         case .recentItems: return "clock.arrow.circlepath"
+        case .aiSessions: return "terminal"
         }
     }
 }

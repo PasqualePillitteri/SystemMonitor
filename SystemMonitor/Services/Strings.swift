@@ -1547,7 +1547,14 @@ private let italianKeyed: [String: [AppLanguage: String]] = [
     "Impossibile eseguire lo script": [.english: "Unable to run the script", .spanish: "No se puede ejecutar el script", .french: "Impossible d'exécuter le script", .german: "Skript kann nicht ausgeführt werden", .portuguese: "Não foi possível executar o script"],
     "Dispositivo sconosciuto": [.english: "Unknown device", .spanish: "Dispositivo desconocido", .french: "Appareil inconnu", .german: "Unbekanntes Gerät", .portuguese: "Dispositivo desconhecido"],
     "System Monitor vuole liberare la memoria inattiva.": [.english: "System Monitor wants to free inactive memory.", .spanish: "System Monitor quiere liberar la memoria inactiva.", .french: "System Monitor souhaite libérer la mémoire inactive.", .german: "System Monitor möchte inaktiven Speicher freigeben.", .portuguese: "O System Monitor quer liberar a memória inativa."],
-    "Assistenza consigliata": [.english: "Service recommended", .spanish: "Servicio recomendado", .french: "Entretien recommandé", .german: "Wartung empfohlen", .portuguese: "Manutenção recomendada"]
+    "Assistenza consigliata": [.english: "Service recommended", .spanish: "Servicio recomendado", .french: "Entretien recommandé", .german: "Wartung empfohlen", .portuguese: "Manutenção recomendada"],
+    "Sessioni AI": [.english: "AI Sessions", .spanish: "Sesiones de IA", .french: "Sessions IA", .german: "KI-Sitzungen", .portuguese: "Sessões de IA"],
+    "Nessuna sessione AI aperta": [.english: "No open AI sessions", .spanish: "No hay sesiones de IA abiertas", .french: "Aucune session IA ouverte", .german: "Keine offenen KI-Sitzungen", .portuguese: "Nenhuma sessão de IA aberta"],
+    "Al lavoro": [.english: "Working", .spanish: "Trabajando", .french: "En activité", .german: "Aktiv", .portuguese: "Trabalhando"],
+    "In attesa": [.english: "Idle", .spanish: "En espera", .french: "En attente", .german: "Wartet", .portuguese: "Em espera"],
+    "Terminale": [.english: "Terminal", .spanish: "Terminal", .french: "Terminal", .german: "Terminal", .portuguese: "Terminal"],
+    "In background": [.english: "Background", .spanish: "En segundo plano", .french: "En arrière-plan", .german: "Im Hintergrund", .portuguese: "Em segundo plano"],
+    "Stato stimato dall'uso di CPU. Le conversazioni non vengono lette.": [.english: "Status is estimated from CPU usage. Conversations are never read.", .spanish: "Estado estimado según el uso de CPU. Las conversaciones no se leen.", .french: "État estimé d'après l'utilisation du CPU. Les conversations ne sont pas lues.", .german: "Status anhand der CPU-Auslastung geschätzt. Unterhaltungen werden nicht gelesen.", .portuguese: "Estado estimado pelo uso de CPU. As conversas não são lidas."]
 ]
 
 /// Traduce un testo italiano; se manca dalla tabella lo restituisce invariato
