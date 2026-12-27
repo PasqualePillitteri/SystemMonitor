@@ -2,7 +2,11 @@
 
 A menu bar app for macOS that shows CPU, memory, storage, battery, network, Bluetooth and system details. Written in SwiftUI, no dependencies.
 
-<img src="screenshots/battery.png" width="380" alt="Battery view">
+<p>
+  <img src="screenshots/overview.png" width="270" alt="Overview">
+  <img src="screenshots/cpu.png" width="270" alt="CPU view with top processes">
+  <img src="screenshots/ai-sessions.png" width="270" alt="AI sessions grouped by app">
+</p>
 
 ## Features
 
