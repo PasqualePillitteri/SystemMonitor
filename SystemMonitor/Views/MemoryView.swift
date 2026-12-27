@@ -57,7 +57,7 @@ struct MemoryView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(LocalizationManager.shared.string(.memoryPressure))
                     .font(.geist(11, weight: .semibold))
-                    .foregroundColor(.secondary.opacity(0.85))
+                    .foregroundColor(.secondary)
 
                 MiniHistoryChart(
                     data: statsService.memoryHistory,
@@ -69,6 +69,8 @@ struct MemoryView: View {
 
             // Memory breakdown
             MemoryBreakdownCard(breakdown: statsService.memoryBreakdown)
+
+            TopProcessesCard(metric: .memory, statsService: statsService)
 
             // Pulsante Libera RAM
             CleanMemoryCard(
@@ -88,35 +90,26 @@ struct CleanMemoryCard: View {
     let memoryCleaner: MemoryCleaner
 
     var body: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: 8) {
             Button(action: cleanMemory) {
-                HStack(spacing: 10) {
+                HStack(spacing: 6) {
                     if isCleaningMemory {
                         ProgressView()
-                            .progressViewStyle(CircularProgressViewStyle(tint: .white))
-                            .scaleEffect(0.8)
+                            .controlSize(.small)
                     } else {
                         Image(systemName: "wand.and.stars")
-                            .font(.system(size: 14, weight: .semibold))
+                            .font(.system(size: 11, weight: .medium))
                     }
 
                     Text(isCleaningMemory ? LocalizationManager.shared.string(.freeing) : LocalizationManager.shared.string(.freeRAM))
-                        .font(.geist(13, weight: .semibold))
+                        .font(.geist(11, weight: .semibold))
                 }
-                .foregroundColor(.white)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 12)
-                .background(
-                    LinearGradient(
-                        colors: isCleaningMemory ?
-                            [Color(hex: "3a3a3a"), Color(hex: "2a2a2a")] :
-                            [Color(hex: "0099e5"), Color(hex: "0099e5")],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .shadow(color: Color(hex: "0099e5").opacity(0.3), radius: 8, x: 0, y: 4)
+                .foregroundColor(.primary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 7)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.06)))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.primary.opacity(0.15), lineWidth: 1))
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
             .disabled(isCleaningMemory)
@@ -137,10 +130,11 @@ struct CleanMemoryCard: View {
 
             Text(LocalizationManager.shared.string(.freeInactiveCache))
                 .font(.geist(10, weight: .medium))
-                .foregroundColor(.secondary.opacity(0.6))
+                .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
-        .padding(14)
+        .frame(maxWidth: .infinity)
+        .padding(12)
         .glassBackground(cornerRadius: 12)
     }
 

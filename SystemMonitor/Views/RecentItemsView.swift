@@ -424,11 +424,11 @@ struct EmptyStateView: View {
         VStack(spacing: 12) {
             Image(systemName: category.icon)
                 .font(.system(size: 40, weight: .light))
-                .foregroundColor(isDark ? textPrimary.opacity(0.3) : Color(hex: "9ca3af"))
+                .foregroundColor(isDark ? textPrimary.opacity(0.3) : Color(hex: "6b7280"))
 
             Text(tr(category.emptyMessage))
                 .font(.geist(14, weight: .medium))
-                .foregroundColor(isDark ? textPrimary.opacity(0.5) : Color(hex: "6b7280"))
+                .foregroundColor(isDark ? textPrimary.opacity(0.65) : Color(hex: "4b5563"))
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
@@ -563,17 +563,17 @@ struct RecentItemRow: View {
                             Image(systemName: item.sourceIcon)
                                 .font(.system(size: 9))
                             Text(tr(item.source))
-                                .font(.geist(9, weight: .medium))
+                                .font(.geist(10, weight: .medium))
                         }
-                        .foregroundColor(isDark ? textPrimary.opacity(0.4) : Color(hex: "9ca3af"))
+                        .foregroundColor(isDark ? textPrimary.opacity(0.6) : Color(hex: "6b7280"))
 
                         Text("•")
-                            .font(.geist(8))
+                            .font(.geist(9))
                             .foregroundColor(isDark ? textPrimary.opacity(0.3) : Color(hex: "d0d0d0"))
 
                         // Time ago
                         Text(item.timeAgo)
-                            .font(.geist(9, weight: .medium))
+                            .font(.geist(10, weight: .medium))
                             .foregroundColor(item.iconColor.opacity(0.9))
                     }
                 }
@@ -590,7 +590,7 @@ struct RecentItemRow: View {
                 }) {
                     Image(systemName: item.itemType == .folder || item.itemType == .server ? "arrow.right.circle" : "folder")
                         .font(.system(size: 12, weight: .medium))
-                        .foregroundColor(isDark ? textPrimary.opacity(0.4) : Color(hex: "9ca3af"))
+                        .foregroundColor(isDark ? textPrimary.opacity(0.6) : Color(hex: "6b7280"))
                         .padding(6)
                         .background(
                             Circle()

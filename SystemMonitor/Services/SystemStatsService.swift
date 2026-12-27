@@ -27,6 +27,7 @@ class SystemStatsService: ObservableObject {
 
     /// true mentre il popover è visibile
     @Published private(set) var isActive = false
+    @Published private(set) var isMeasuringFolders = false
 
     private enum Source: CaseIterable {
         case stats, temperature, network, bluetooth, battery, storage, folders, systemInfo, aiSessions
@@ -41,6 +42,7 @@ class SystemStatsService: ObservableObject {
     private let systemInfoMonitor = SystemInfoMonitor()
     private let temperatureMonitor = TemperatureMonitor()
     private let aiSessionMonitor = AISessionMonitor()
+    private let aiSessionWatcher = AISessionWatcher()
     private let alertMonitor = AlertMonitor()
 
     // I monitor con stato vengono toccati solo dalla propria coda seriale
@@ -61,7 +63,9 @@ class SystemStatsService: ObservableObject {
     private var statsInterval: TimeInterval = 1.5
     private var folderSizes: [StorageCategoryType: UInt64] = [:]
     private var lastFolderScan: Date?
-    private var preferencesSubscription: AnyCancellable?
+    private var subscriptions = Set<AnyCancellable>()
+    private var watchesAISessions = false
+    private var backgroundActivity: NSObjectProtocol?
 
     deinit {
         timers.values.forEach { $0.invalidate() }
@@ -75,16 +79,25 @@ class SystemStatsService: ObservableObject {
 
         Source.allCases.forEach(schedule)
 
-        preferencesSubscription = PreferencesManager.shared.$refreshInterval
+        let preferences = PreferencesManager.shared
+        preferences.$enableNotifications.combineLatest(preferences.$notifyAISessions)
+            .map { $0 && $1 }
+            .removeDuplicates()
+            .sink { [weak self] in self?.watchAISessions($0) }
+            .store(in: &subscriptions)
+
+        preferences.$refreshInterval
             .removeDuplicates()
             .sink { [weak self] interval in
                 self?.statsInterval = interval
                 self?.schedule(.stats)
             }
+            .store(in: &subscriptions)
     }
 
     func stopMonitoring() {
-        preferencesSubscription = nil
+        subscriptions.removeAll()
+        watchAISessions(false)
         timers.values.forEach { $0.invalidate() }
         timers.removeAll()
     }
@@ -95,7 +108,8 @@ class SystemStatsService: ObservableObject {
         isActive = active
         Source.allCases.forEach(schedule)
         if active {
-            Source.allCases.forEach(refresh)
+            // Le cartelle si misurano solo aprendo la scheda Disco
+            Source.allCases.filter { $0 != .folders }.forEach(refresh)
         }
     }
 
@@ -107,6 +121,7 @@ class SystemStatsService: ObservableObject {
             case .stats: return max(statsInterval, 5)
             // Serve solo agli avvisi, che ignorano i valori stimati
             case .temperature: return temperatureMonitor.hasDirectSensors ? 10 : nil
+            case .aiSessions: return watchesAISessions ? 5 : nil
             default: return nil
             }
         }
@@ -117,7 +132,8 @@ class SystemStatsService: ObservableObject {
         case .aiSessions: return 3
         case .temperature, .bluetooth: return 5
         case .battery: return 30
-        case .storage, .folders, .systemInfo: return 60
+        case .storage, .systemInfo: return 60
+        case .folders: return nil
         }
     }
 
@@ -216,7 +232,26 @@ class SystemStatsService: ObservableObject {
         let customTools = PreferencesManager.shared.customAITools
         sample(.aiSessions, on: sessionQueue) { [aiSessionMonitor] in
             aiSessionMonitor.getSessions(customTools: customTools)
-        } apply: { [weak self] in self?.aiSessions = $0 }
+        } apply: { [weak self] sessions in
+            guard let self else { return }
+            self.aiSessions = sessions
+            guard self.watchesAISessions else { return }
+            self.aiSessionWatcher.finished(in: sessions).forEach(Notifier.sessionFinished)
+        }
+    }
+
+    private func watchAISessions(_ enabled: Bool) {
+        watchesAISessions = enabled
+        aiSessionWatcher.reset()
+        // Con App Nap le letture sarebbero troppo distanti per capire se una sessione lavora
+        if enabled, backgroundActivity == nil {
+            backgroundActivity = ProcessInfo.processInfo.beginActivity(
+                options: .userInitiatedAllowingIdleSystemSleep, reason: "AI session alerts")
+        } else if !enabled, let activity = backgroundActivity {
+            ProcessInfo.processInfo.endActivity(activity)
+            backgroundActivity = nil
+        }
+        schedule(.aiSessions)
     }
 
     func closeSession(_ session: AISession) {
@@ -264,13 +299,15 @@ class SystemStatsService: ObservableObject {
     }
 
     // La scansione delle cartelle è pesante (centinaia di migliaia di file): il risultato resta valido a lungo
-    private func updateFolders() {
+    func updateFolders() {
         if let lastFolderScan, Date().timeIntervalSince(lastFolderScan) < folderScanMaxAge { return }
 
+        isMeasuringFolders = true
         sample(.folders, on: folderQueue) { [storageMonitor] in
             storageMonitor.measureFolders()
         } apply: { [weak self] sizes in
             guard let self else { return }
+            self.isMeasuringFolders = false
             self.folderSizes = sizes
             self.lastFolderScan = Date()
             self.updateStorage()

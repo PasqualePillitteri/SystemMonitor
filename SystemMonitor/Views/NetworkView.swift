@@ -78,7 +78,7 @@ struct NetworkHeaderView: View {
 
                         Text(networkInfo.signalStrengthFormatted)
                             .font(.geist(10, weight: .medium))
-                            .foregroundColor(.secondary.opacity(0.7))
+                            .foregroundColor(.secondary)
                     }
                 }
             }
@@ -114,7 +114,7 @@ struct NetworkSpeedCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(LocalizationManager.shared.string(.networkSpeed))
                 .font(.geist(11, weight: .semibold))
-                .foregroundColor(.secondary.opacity(0.85))
+                .foregroundColor(.secondary)
 
             HStack(spacing: 16) {
                 // Download
@@ -170,8 +170,8 @@ struct SpeedGaugeView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.geist(9, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.7))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(.secondary)
 
                 Text(speed)
                     .font(.geist(12, weight: .semibold))
@@ -190,7 +190,7 @@ struct NetworkDetailsCard: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(LocalizationManager.shared.string(.connectionDetails))
                 .font(.geist(11, weight: .semibold))
-                .foregroundColor(.secondary.opacity(0.85))
+                .foregroundColor(.secondary)
 
             VStack(spacing: 6) {
                 // Tipo di rete
@@ -264,7 +264,7 @@ struct NetworkDetailRow: View {
 
             Text(label)
                 .font(.geist(10, weight: .medium))
-                .foregroundColor(.secondary.opacity(0.85))
+                .foregroundColor(.secondary)
 
             Spacer()
 

@@ -147,8 +147,8 @@ enum DiskHealthStatus {
     var color: Color {
         switch self {
         case .good: return Color(hex: "E4E4E4")
-        case .warning: return Color(hex: "0099e5")
-        case .critical: return Color(hex: "0099e5")
+        case .warning: return .alertWarning
+        case .critical: return .alertCritical
         }
     }
 }

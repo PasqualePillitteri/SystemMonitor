@@ -43,12 +43,12 @@ struct CircularProgressView: View {
 
                 // Center content
                 VStack(spacing: 2) {
-                    Text(String(format: "%.0f", animatedProgress))
+                    Text(String(format: "%.0f", progress))
                         .font(.geist(size * 0.28, weight: .bold))
                         .foregroundColor(.primary)
                     Text("%")
                         .font(.geist(size * 0.12, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .foregroundColor(.secondary)
                 }
             }
             .frame(width: size, height: size)
@@ -60,7 +60,7 @@ struct CircularProgressView: View {
 
                 Text(subtitle)
                     .font(.geist(11, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.7))
+                    .foregroundColor(.secondary)
             }
         }
         .onAppear {
@@ -68,8 +68,9 @@ struct CircularProgressView: View {
                 animatedProgress = progress
             }
         }
-        .onChange(of: progress) { newValue in
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
+        // Breve: a ogni campione un'animazione lunga terrebbe occupata la CPU
+        .onChange(of: progress.rounded()) { newValue in
+            withAnimation(.easeOut(duration: 0.25)) {
                 animatedProgress = newValue
             }
         }

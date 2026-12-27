@@ -7,11 +7,11 @@
 
 import SwiftUI
 
-// Blockit orange color
-private let blockitOrangeColor = Color(red: 1.0, green: 0.42, blue: 0.21)
-
 struct CoreBarView: View {
     let coreUsages: [CoreUsage]
+
+    private var columns: Int { coreUsages.count <= 12 ? max(1, coreUsages.count) : 12 }
+    private var rows: Int { Int(ceil(Double(coreUsages.count) / Double(columns))) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -20,12 +20,10 @@ struct CoreBarView: View {
                 .foregroundColor(.secondary)
 
             GeometryReader { geometry in
-                let columns = min(coreUsages.count, 8)
-                let rows = Int(ceil(Double(coreUsages.count) / Double(columns)))
                 let itemWidth = max(0, (geometry.size.width - CGFloat(columns - 1) * 6) / CGFloat(columns))
                 let itemHeight = max(0, (geometry.size.height - CGFloat(rows - 1) * 6) / CGFloat(rows))
 
-                VStack(spacing: 6) {
+                VStack(alignment: .leading, spacing: 6) {
                     ForEach(0..<rows, id: \.self) { row in
                         HStack(spacing: 6) {
                             ForEach(0..<columns, id: \.self) { col in
@@ -42,6 +40,7 @@ struct CoreBarView: View {
                     }
                 }
             }
+            .frame(height: CGFloat(rows) * 66 - 6)
         }
     }
 }
@@ -58,14 +57,8 @@ struct CoreBarItem: View {
         max(0, height - 14)
     }
 
-    // Blockit style - color based on usage
     private func barColor(for usage: Double) -> Color {
-        if usage > 80 {
-            return Color(red: 0.97, green: 0.27, blue: 0.27)  // Red for high
-        } else if usage > 50 {
-            return blockitOrangeColor  // Orange for medium
-        }
-        return Color(red: 0.29, green: 0.87, blue: 0.5)  // Green for low
+        AlertLevel(usage, warning: 50, critical: 80).color ?? Color(hex: "0099e5")
     }
 
     var body: some View {
@@ -85,16 +78,16 @@ struct CoreBarItem: View {
             }
 
             Text("\(coreUsage.id)")
-                .font(.geist(8, weight: .medium))
-                .foregroundColor(.secondary.opacity(0.7))
+                .font(.geist(9, weight: .medium))
+                .foregroundColor(.secondary)
         }
         .onAppear {
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) {
                 animatedUsage = coreUsage.usage
             }
         }
-        .onChange(of: coreUsage.usage) { newValue in
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+        .onChange(of: coreUsage.usage.rounded()) { newValue in
+            withAnimation(.easeOut(duration: 0.25)) {
                 animatedUsage = newValue
             }
         }

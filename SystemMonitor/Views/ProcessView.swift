@@ -58,7 +58,7 @@ struct ProcessView: View {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 10))
                             Text(LocalizationManager.shared.string(.closeSelected))
-                                .font(.geist(9, weight: .semibold))
+                                .font(.geist(10, weight: .semibold))
                         }
                         .foregroundColor(.white)
                         .padding(.horizontal, 8)
@@ -77,7 +77,7 @@ struct ProcessView: View {
                 } else {
                     Text(LocalizationManager.shared.string(.processCount(processes.count)))
                         .font(.geist(10, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .foregroundColor(.secondary)
                 }
 
                 // Bottone Seleziona Tutte (visibile solo in modalità selezione)
@@ -188,19 +188,19 @@ struct ProcessView: View {
                     // Header colonne
                     HStack(spacing: 8) {
                         Text(LocalizationManager.shared.string(.name))
-                            .font(.geist(9, weight: .semibold))
-                            .foregroundColor(.secondary.opacity(0.6))
+                            .font(.geist(10, weight: .semibold))
+                            .foregroundColor(.secondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, 36)
 
                         Text("CPU")
-                            .font(.geist(9, weight: .semibold))
-                            .foregroundColor(.secondary.opacity(0.6))
+                            .font(.geist(10, weight: .semibold))
+                            .foregroundColor(.secondary)
                             .frame(width: 40, alignment: .trailing)
 
                         Text("RAM")
-                            .font(.geist(9, weight: .semibold))
-                            .foregroundColor(.secondary.opacity(0.6))
+                            .font(.geist(10, weight: .semibold))
+                            .foregroundColor(.secondary)
                             .frame(width: 40, alignment: .trailing)
 
                         Spacer()
@@ -479,13 +479,13 @@ struct ProcessRowView: View {
 
             // CPU - azzurro se > 5%, grigio altrimenti
             Text(String(format: "%.1f%%", process.cpuUsage))
-                .font(.geist(9, weight: .semibold))
+                .font(.geist(10, weight: .semibold))
                 .foregroundColor(process.cpuUsage > 5 ? accentColor : normalColor)
                 .frame(width: 40, alignment: .trailing)
 
             // RAM - azzurro se > 5%, grigio altrimenti
             Text(String(format: "%.1f%%", process.memoryUsage))
-                .font(.geist(9, weight: .semibold))
+                .font(.geist(10, weight: .semibold))
                 .foregroundColor(process.memoryUsage > 5 ? accentColor : normalColor)
                 .frame(width: 40, alignment: .trailing)
 

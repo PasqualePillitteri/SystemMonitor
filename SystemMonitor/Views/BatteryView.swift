@@ -66,7 +66,7 @@ struct NoBatteryView: View {
 
             Text(LocalizationManager.shared.string(.noBatteryMessage))
                 .font(.geist(12, weight: .medium))
-                .foregroundColor(.secondary.opacity(0.85))
+                .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -134,7 +134,7 @@ struct BatteryStatusRow: View {
 
             Text(label)
                 .font(.geist(10, weight: .medium))
-                .foregroundColor(.secondary.opacity(0.85))
+                .foregroundColor(.secondary)
 
             Spacer()
 
@@ -159,7 +159,7 @@ struct BatteryDetailsCard: View {
                 HStack {
                     Text(LocalizationManager.shared.string(.chargeLevel))
                         .font(.geist(11, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.85))
+                        .foregroundColor(.secondary)
 
                     Spacer()
 
@@ -262,11 +262,11 @@ struct BatteryHealthCard: View {
 
     private var healthColor: Color {
         guard let health = batteryInfo.health else { return Color(hex: "6b7280") }
-        return health >= 80 ? .methodGray : Color(hex: "0099e5")
+        return health >= 80 ? .methodGray : .alertWarning
     }
 
     private func temperatureColor(_ temp: Double) -> Color {
-        temp < 35 ? .methodGray : Color(hex: "0099e5")
+        temp < 35 ? .methodGray : .alertWarning
     }
 }
 
@@ -290,8 +290,8 @@ struct BatteryInfoCell: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(label)
-                    .font(.geist(9, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.7))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(.secondary)
 
                 Text(value)
                     .font(.geist(12, weight: .bold))
@@ -423,8 +423,8 @@ struct PowerSettingRow<Accessory: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(subtitle)
-                    .font(.geist(9, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.7))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(.secondary)
                     .lineLimit(2)
             }
 

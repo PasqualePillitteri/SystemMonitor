@@ -29,6 +29,7 @@ class PreferencesManager: ObservableObject {
         static let compactMode = "compactMode"
         static let showPercentInMenuBar = "showPercentInMenuBar"
         static let customAITools = "customAITools"
+        static let notifyAISessions = "notifyAISessions"
     }
 
     // MARK: - Published Properties
@@ -106,6 +107,13 @@ class PreferencesManager: ObservableObject {
         }
     }
 
+    /// Avvisa quando una sessione AI smette di lavorare (richiede le notifiche attive)
+    @Published var notifyAISessions: Bool {
+        didSet {
+            UserDefaults.standard.set(notifyAISessions, forKey: Keys.notifyAISessions)
+        }
+    }
+
     /// Strumenti AI aggiunti dall'utente, salvati come comando → nome
     @Published var customAITools: [AITool] {
         didSet {
@@ -140,6 +148,8 @@ class PreferencesManager: ObservableObject {
         self.enableNotifications = savedNotifications
         self.compactMode = savedCompact
         self.showPercentInMenuBar = UserDefaults.standard.bool(forKey: Keys.showPercentInMenuBar)
+
+        self.notifyAISessions = UserDefaults.standard.object(forKey: Keys.notifyAISessions) as? Bool ?? true
 
         let savedTools = UserDefaults.standard.array(forKey: Keys.customAITools) as? [[String]] ?? []
         self.customAITools = savedTools.compactMap { $0.count == 2 ? AITool.custom(name: $0[1], command: $0[0]) : nil }
@@ -181,6 +191,7 @@ class PreferencesManager: ObservableObject {
         compactMode = false
         showPercentInMenuBar = false
         customAITools = []
+        notifyAISessions = true
     }
 
     private func updateLaunchAtLogin() {
@@ -268,14 +279,30 @@ final class AlertMonitor {
 
         if value >= threshold {
             guard active.insert(id).inserted else { return }
-            let content = UNMutableNotificationContent()
-            content.title = "System Monitor"
-            content.body = "\(label): \(text)"
-            content.sound = .default
-            UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+            Notifier.send(id: id, title: "System Monitor", body: "\(label): \(text)")
         } else if value < threshold - 5 {
             // Margine per evitare notifiche a raffica attorno alla soglia
             active.remove(id)
         }
+    }
+}
+
+enum Notifier {
+    static let appPathKey = "appPath"
+
+    static func send(id: String, title: String, body: String, appPath: String? = nil) {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        if let appPath { content.userInfo = [appPathKey: appPath] }
+        UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: nil))
+    }
+
+    static func sessionFinished(_ session: AISession) {
+        var appPath: String?
+        if case .app(let path) = session.origin { appPath = path }
+        send(id: "ai-\(session.id)", title: "\(session.tool.name) • \(session.projectName)",
+             body: tr("Sembra aver finito: aspetta te."), appPath: appPath)
     }
 }

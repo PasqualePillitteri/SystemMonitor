@@ -38,7 +38,7 @@ struct MemoryBreakdownCard: View {
 
                     Text(String(format: "%.1f%%", item.percentage))
                         .font(.geist(10, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .foregroundColor(.secondary)
                         .frame(width: 40, alignment: .trailing)
                 }
             }

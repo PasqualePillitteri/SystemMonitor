@@ -40,11 +40,11 @@ struct TemperatureView: View {
             HStack {
                 Image(systemName: "info.circle")
                     .font(.system(size: 10))
-                    .foregroundColor(.secondary.opacity(0.6))
+                    .foregroundColor(.secondary)
 
                 Text(LocalizationManager.shared.string(.sensorsDisclaimer))
-                    .font(.geist(9, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.6))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(.secondary)
             }
         }
     }
@@ -62,7 +62,7 @@ struct TemperatureCard: View {
     }
 
     var tempColor: Color {
-        temperature > 60 ? Color(hex: "0099e5") : .methodGray
+        temperature > 60 ? .alertWarning : .methodGray
     }
 
     var tempStatus: String {
@@ -120,8 +120,8 @@ struct TemperatureCard: View {
 
                 if isEstimated {
                     Text(tr("Stima"))
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(.secondary)
                 }
             }
         }
@@ -197,7 +197,7 @@ struct FanSpeedCard: View {
 
                 Text("RPM")
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.7))
+                    .foregroundColor(.secondary)
             }
         }
         .padding(14)

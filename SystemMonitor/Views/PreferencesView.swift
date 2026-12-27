@@ -209,7 +209,7 @@ struct LanguageButton: View {
                     .font(.geist(20))
 
                 Text(language.displayName)
-                    .font(.geist(9, weight: isSelected ? .bold : .medium))
+                    .font(.geist(10, weight: isSelected ? .bold : .medium))
                     .foregroundColor(isSelected
                         ? (isDark ? .white : Color(hex: "3a3a3a"))
                         : (isDark ? .white.opacity(0.6) : Color(hex: "525252")))
@@ -406,20 +406,20 @@ struct RefreshSettingsCard: View {
 
                 HStack {
                     Text("0.5s")
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "525252"))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
 
                     Spacer()
 
                     Text(LocalizationManager.shared.string(.fasterMoreCPU))
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "525252"))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
 
                     Spacer()
 
                     Text("5.0s")
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "525252"))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
                 }
             }
         }
@@ -467,6 +467,13 @@ struct NotificationSettingsCard: View {
                 }
 
                 if preferences.enableNotifications {
+                    SettingsToggle(
+                        title: tr("Sessione AI terminata"),
+                        subtitle: tr("Avvisa quando smette di lavorare e aspetta te"),
+                        isOn: $preferences.notifyAISessions,
+                        isDark: isDark
+                    )
+
                     Divider().background(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.08))
 
                     ThresholdSlider(
@@ -489,8 +496,8 @@ struct NotificationSettingsCard: View {
 
                     if statsIsAppleSilicon {
                         Text(tr("Avviso temperatura non disponibile: su Apple Silicon i valori sono stimati"))
-                            .font(.geist(9, weight: .medium))
-                            .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "525252"))
+                            .font(.geist(10, weight: .medium))
+                            .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
                     } else {
                         ThresholdSlider(
                             title: LocalizationManager.shared.string(.tempThreshold),
@@ -503,8 +510,8 @@ struct NotificationSettingsCard: View {
                     }
 
                     Text(LocalizationManager.shared.string(.setToZeroDisable))
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "525252"))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
                 }
             }
         }
@@ -741,8 +748,9 @@ struct SettingsToggle: View {
 
                 Text(subtitle)
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(isDark ? .white.opacity(0.4) : Color(hex: "525252"))
+                    .foregroundColor(isDark ? .white.opacity(0.6) : Color(hex: "525252"))
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .toggleStyle(SwitchToggleStyle(tint: Color(hex: "6b7280")))
     }
@@ -767,7 +775,7 @@ struct ThresholdSlider: View {
 
                 Text(value == 0 ? "Off" : format(value))
                     .font(.geist(11, weight: .bold))
-                    .foregroundColor(value == 0 ? (isDark ? .white.opacity(0.4) : Color(hex: "525252")) : color)
+                    .foregroundColor(value == 0 ? (isDark ? .white.opacity(0.6) : Color(hex: "525252")) : color)
             }
 
             Slider(value: $value, in: range, step: 5)

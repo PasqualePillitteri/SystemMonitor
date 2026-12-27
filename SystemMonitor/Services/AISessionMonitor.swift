@@ -134,7 +134,7 @@ final class AISessionMonitor {
 
     // Misurato: ferma fino all'1%, al lavoro di solito oltre il 2,5%
     private static let workingThreshold = 2.0
-    private static let workingHold: TimeInterval = 10
+    static let workingHold: TimeInterval = 10
 
     private var tools: [AITool] = []
     private var toolCache: [String: AITool?] = [:]
@@ -243,7 +243,7 @@ final class AISessionMonitor {
         var origin = process.hasTerminal ? AISessionOrigin.terminal : .background
         var pid = process.parent
         for _ in 0..<32 where pid > 1 {
-            let path = executablePath(of: pid)
+            let path = ProcessControl.executablePath(of: pid)
             if let app = AISessionOrigin.appPath(in: path) {
                 origin = .app(path: app)
                 break
@@ -271,34 +271,16 @@ final class AISessionMonitor {
 
     // MARK: - Chiusura
 
-    /// Il PID può essere stato riassegnato: si invia il segnale solo se l'ora di avvio coincide
     @discardableResult
     static func terminate(_ session: AISession, force: Bool) -> Bool {
-        guard session.pid > 1, isRunning(session) else { return false }
-        return kill(session.pid, force ? SIGKILL : SIGTERM) == 0
+        ProcessControl.terminate(pid: session.pid, start: session.startDate.timeIntervalSince1970, force: force)
     }
 
     static func isRunning(_ session: AISession) -> Bool {
-        guard let info = bsdInfo(of: session.pid), info.pbi_status != UInt32(SZOMB) else { return false }
-        return abs(startTime(info) - session.startDate.timeIntervalSince1970) < 0.001
+        ProcessControl.isRunning(pid: session.pid, start: session.startDate.timeIntervalSince1970)
     }
 
     // MARK: - libproc e sysctl
-
-    private static func bsdInfo(of pid: Int32) -> proc_bsdinfo? {
-        var info = proc_bsdinfo()
-        let size = Int32(MemoryLayout<proc_bsdinfo>.stride)
-        return proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size ? info : nil
-    }
-
-    private static func startTime(_ info: proc_bsdinfo) -> TimeInterval {
-        TimeInterval(info.pbi_start_tvsec) + TimeInterval(info.pbi_start_tvusec) / 1_000_000
-    }
-
-    private func executablePath(of pid: Int32) -> String {
-        var buffer = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-        return proc_pidpath(pid, &buffer, UInt32(buffer.count)) > 0 ? String(cString: buffer) : ""
-    }
 
     /// Via sysctl perché "login" e "sshd" sono di root e libproc non li descrive
     private func parent(of pid: Int32) -> Int32 {
@@ -316,11 +298,11 @@ final class AISessionMonitor {
         let user = getuid()
 
         return pids.prefix(max(0, count)).compactMap { pid in
-            guard pid > 0, let info = Self.bsdInfo(of: pid), info.pbi_uid == user,
+            guard pid > 0, let info = ProcessControl.info(of: pid), info.pbi_uid == user,
                   info.pbi_status != UInt32(SZOMB) else { return nil }
             return ProcessEntry(
                 pid: pid, parent: Int32(bitPattern: info.pbi_ppid),
-                start: Self.startTime(info),
+                start: ProcessControl.startTime(info),
                 hasTerminal: info.e_tdev != UInt32.max
             )
         }
@@ -363,4 +345,31 @@ final class AISessionMonitor {
         }
         return result
     }
+}
+
+/// Riconosce le sessioni che hanno lavorato e poi si sono fermate
+final class AISessionWatcher {
+    private static let minimumWork: TimeInterval = 15
+    // Oltre alla tolleranza del monitor: durante un'attesa di rete la CPU può scendere
+    private static let quietTime: TimeInterval = 10
+
+    private var active: [String: (start: TimeInterval, last: TimeInterval)] = [:]
+
+    func finished(in sessions: [AISession], now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> [AISession] {
+        let alive = Set(sessions.map(\.id))
+        active = active.filter { alive.contains($0.key) }
+
+        return sessions.filter { session in
+            if session.isWorking == true {
+                active[session.id] = (active[session.id]?.start ?? now, now)
+                return false
+            }
+            guard session.isWorking == false, let work = active[session.id],
+                  now - work.last >= Self.quietTime else { return false }
+            active[session.id] = nil
+            return work.last - AISessionMonitor.workingHold - work.start >= Self.minimumWork
+        }
+    }
+
+    func reset() { active = [:] }
 }

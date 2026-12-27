@@ -70,8 +70,8 @@ struct AISessionsView: View {
                 }
 
                 Text(tr("Stato stimato dall'uso di CPU. Le conversazioni non vengono lette."))
-                    .font(.geist(9, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.8))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
         }

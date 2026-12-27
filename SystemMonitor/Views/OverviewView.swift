@@ -138,22 +138,20 @@ struct OverviewView: View {
     }
 
     // MARK: - Computed Colors
-    // Logica uniforme: AZZURRO = richiede attenzione, GRIGIO = tutto ok
-
-    private let accentColor = Color(hex: "0099e5")
-
     private var normalColor: Color {
         isDark ? Color(hex: "E4E4E4") : Color(hex: "4a4a4a")
     }
 
-    // CPU: azzurro se > 60% (carico elevato)
-    private var cpuColor: Color {
-        statsService.cpuUsage.totalUsage > 60 ? accentColor : normalColor
+    private func color(_ level: AlertLevel) -> Color {
+        level.color ?? normalColor
     }
 
-    // RAM: azzurro se > 70% utilizzata (memoria sotto pressione)
+    private var cpuColor: Color {
+        color(AlertLevel(statsService.cpuUsage.totalUsage, warning: 60, critical: 85))
+    }
+
     private var memoryStatusColor: Color {
-        statsService.memoryUsage.usedPercentage > 70 ? accentColor : normalColor
+        color(AlertLevel(statsService.memoryUsage.usedPercentage, warning: 70, critical: 90))
     }
 
     // I Mac desktop riportano percentuale -1
@@ -161,15 +159,13 @@ struct OverviewView: View {
         statsService.batteryInfo.percentage >= 0
     }
 
-    // Batteria: azzurro se < 30% e non in carica (batteria bassa)
     private var batteryColor: Color {
-        if !hasBattery || statsService.batteryInfo.isCharging { return normalColor }
-        return statsService.batteryInfo.percentage < 30 ? accentColor : normalColor
+        if !hasBattery || statsService.batteryInfo.isPluggedIn { return normalColor }
+        return color(AlertLevel(100 - Double(statsService.batteryInfo.percentage), warning: 70, critical: 90))
     }
 
-    // Disco: azzurro se < 15% disponibile (poco spazio)
     private var storageColor: Color {
-        statsService.storageInfo.availablePercentage < 15 ? accentColor : normalColor
+        color(AlertLevel(100 - statsService.storageInfo.availablePercentage, warning: 85, critical: 95))
     }
 
     // Subtitle batteria con gestione optional cycleCount
@@ -250,7 +246,7 @@ struct MacInfoHeader: View {
 
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 11, weight: .semibold))
-                                .foregroundColor(isDark ? textPrimary.opacity(0.3) : Color(hex: "9ca3af"))
+                                .foregroundColor(isDark ? textPrimary.opacity(0.3) : Color(hex: "6b7280"))
                                 .offset(x: isHovered ? 3 : 0)
                                 .animation(themeManager.reduceAnimations ? nil : .easeOut(duration: 0.2), value: isHovered)
                         }
@@ -266,7 +262,7 @@ struct MacInfoHeader: View {
                                     Image(systemName: "apple.logo")
                                         .font(.system(size: 8, weight: .bold))
                                     Text(chipShortName)
-                                        .font(.geist(9, weight: .bold))
+                                        .font(.geist(10, weight: .bold))
                                 }
                                 .foregroundColor(accentBlue)
                                 .padding(.horizontal, 6)
@@ -283,7 +279,7 @@ struct MacInfoHeader: View {
                             // OS Version
                             Text(systemInfo.osVersion)
                                 .font(.geist(10, weight: .medium))
-                                .foregroundColor(isDark ? textPrimary.opacity(0.5) : Color(hex: "6b7280"))
+                                .foregroundColor(isDark ? textPrimary.opacity(0.65) : Color(hex: "4b5563"))
 
                             // Uptime
                             HStack(spacing: 3) {
@@ -292,7 +288,7 @@ struct MacInfoHeader: View {
                                 Text(systemInfo.uptimeFormatted)
                                     .font(.geist(10, weight: .medium))
                             }
-                            .foregroundColor(isDark ? textPrimary.opacity(0.5) : Color(hex: "6b7280"))
+                            .foregroundColor(isDark ? textPrimary.opacity(0.65) : Color(hex: "4b5563"))
 
                             // Username
                             HStack(spacing: 3) {
@@ -302,7 +298,7 @@ struct MacInfoHeader: View {
                                     .font(.geist(10, weight: .medium))
                                     .lineLimit(1)
                             }
-                            .foregroundColor(isDark ? textPrimary.opacity(0.5) : Color(hex: "6b7280"))
+                            .foregroundColor(isDark ? textPrimary.opacity(0.65) : Color(hex: "4b5563"))
                         }
                     }
                 }
@@ -376,11 +372,11 @@ struct MacInfoHeader: View {
                 HStack(spacing: 4) {
                     Image(systemName: icon)
                         .font(.system(size: 10, weight: .medium))
-                        .foregroundColor(isDark ? textPrimary.opacity(0.4) : Color(hex: "9ca3af"))
+                        .foregroundColor(isDark ? textPrimary.opacity(0.6) : Color(hex: "6b7280"))
 
                     Text(label)
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(isDark ? textPrimary.opacity(0.4) : Color(hex: "9ca3af"))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(isDark ? textPrimary.opacity(0.6) : Color(hex: "6b7280"))
                 }
 
                 Text(value)
@@ -483,7 +479,7 @@ struct CompactMetricCard: View {
 
     var body: some View {
         Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 6) {
                 HStack(alignment: .top) {
                     // Flat icon style
                     ZStack {
@@ -503,7 +499,7 @@ struct CompactMetricCard: View {
                     Spacer()
 
                     // Valore + subtitle sotto
-                    VStack(alignment: .trailing, spacing: 2) {
+                    VStack(alignment: .trailing, spacing: 0) {
                         Text(value)
                             .font(.geist(22, weight: .bold))
                             .foregroundColor(color)
@@ -511,10 +507,12 @@ struct CompactMetricCard: View {
                         if let valSub = valueSubtitle {
                             Text(valSub)
                                 .font(.geist(10, weight: .medium))
-                                .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                                .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
                         }
                     }
                 }
+                // Altezza fissa: le card senza seconda riga restano allineate alle altre
+                .frame(height: 38, alignment: .top)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
@@ -526,12 +524,12 @@ struct CompactMetricCard: View {
                             .font(.geist(10, weight: .medium))
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
-                            .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                            .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
                     }
                 }
             }
             .padding(12)
-            .frame(height: 85)
+            .frame(height: 98)
             .background(
                 RoundedRectangle(cornerRadius: 16)
                     .fill(isDark
@@ -601,10 +599,10 @@ struct NetworkMiniCard: View {
                             // IP locale badge
                             if let ip = networkInfo.localIPAddress {
                                 Text(ip)
-                                    .font(.geist(8, weight: .medium))
+                                    .font(.geist(9, weight: .medium))
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.8)
-                                    .foregroundColor(isDark ? methodGray.opacity(0.4) : Color(hex: "9ca3af"))
+                                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
                                     .padding(.horizontal, 5)
                                     .padding(.vertical, 2)
                                     .background(
@@ -639,7 +637,7 @@ struct NetworkMiniCard: View {
                             .foregroundColor(isDark ? methodGray : Color(hex: "111111"))
                         Text(LocalizationManager.shared.string(.notConnected))
                             .font(.geist(10, weight: .medium))
-                            .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                            .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -687,7 +685,7 @@ struct DevicesMiniCard: View {
     }
 
     private var subtitleColor: Color {
-        isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280")
+        isDark ? methodGray.opacity(0.65) : Color(hex: "6b7280")
     }
 
     private var deviceIconColor: Color {
@@ -836,7 +834,7 @@ struct ActivityMiniCard: View {
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 8, weight: .semibold))
-                    .foregroundColor(isDark ? methodGray.opacity(0.3) : Color(hex: "9ca3af"))
+                    .foregroundColor(isDark ? methodGray.opacity(0.3) : Color(hex: "6b7280"))
                     .offset(x: isHovered ? 2 : 0)
                     .animation(themeManager.reduceAnimations ? nil : .easeOut(duration: 0.15), value: isHovered)
             }
@@ -870,8 +868,8 @@ struct QuickActionsBar: View {
     let isDark: Bool
     @Binding var selectedTab: MonitorTab
     @State private var hoveredAction: QuickAction?
-    @State private var sleepDisabled: Bool = false
-    @State private var isTogglingSleep = false
+    @State private var isChoosingDuration = false
+    @ObservedObject private var noSleep = NoSleepController.shared
     @ObservedObject private var themeManager = ThemeManager.shared
 
     private let accentBlue = Color(hex: "0099e5")
@@ -918,9 +916,17 @@ struct QuickActionsBar: View {
                 quickActionButton(.logout)
             }
         }
-        .onAppear(perform: readCurrentSleepDisabled)
+        .onAppear(perform: noSleep.refresh)
         .onReceive(NotificationCenter.default.publisher(for: NSPopover.willShowNotification)) { _ in
-            readCurrentSleepDisabled()
+            noSleep.refresh()
+        }
+        .confirmationDialog("No Standby", isPresented: $isChoosingDuration) {
+            Button(tr("1 ora")) { noSleep.activate(for: 3600) }
+            Button(tr("2 ore")) { noSleep.activate(for: 7200) }
+            Button(tr("Senza limite")) { noSleep.activate(for: nil) }
+            Button(LocalizationManager.shared.string(.cancel), role: .cancel) { }
+        } message: {
+            Text(tr("Il Mac resta attivo anche a coperchio chiuso. A batteria lo standby torna da solo quando la carica scende al 15%."))
         }
         .padding(12)
         .background(
@@ -941,7 +947,7 @@ struct QuickActionsBar: View {
     private func quickActionButton(_ action: QuickAction) -> some View {
         let isHovered = hoveredAction == action
         let isDanger = action == .shutdown || action == .restart || action == .logout
-        let isActive = action == .preventSleep && sleepDisabled
+        let isActive = action == .preventSleep && noSleep.isActive
         let highlight = isHovered || isActive
 
         Button(action: { performAction(action) }) {
@@ -951,15 +957,15 @@ struct QuickActionsBar: View {
                     .foregroundColor(
                         highlight
                             ? (isDanger ? Color.red : accentBlue)
-                            : (isDark ? textPrimary.opacity(0.6) : Color(hex: "6b7280"))
+                            : (isDark ? textPrimary.opacity(0.6) : Color(hex: "4b5563"))
                     )
 
-                Text(tr(action.rawValue))
-                    .font(.geist(9, weight: .medium))
+                Text(title(of: action))
+                    .font(.geist(10, weight: .medium))
                     .foregroundColor(
                         highlight
                             ? (isDanger ? Color.red : accentBlue)
-                            : (isDark ? textPrimary.opacity(0.5) : Color(hex: "6b7280"))
+                            : (isDark ? textPrimary.opacity(0.65) : Color(hex: "4b5563"))
                     )
             }
             .frame(maxWidth: .infinity)
@@ -980,6 +986,11 @@ struct QuickActionsBar: View {
         }
     }
 
+    private func title(of action: QuickAction) -> String {
+        guard action == .preventSleep, noSleep.isActive, let end = noSleep.endDate else { return tr(action.rawValue) }
+        return tr("Fino alle") + " " + end.formatted(date: .omitted, time: .shortened)
+    }
+
     private func performAction(_ action: QuickAction) {
         switch action {
         case .settings:
@@ -993,8 +1004,11 @@ struct QuickActionsBar: View {
             run("/usr/bin/pmset", ["sleepnow"])
 
         case .preventSleep:
-            // Toggle disablesleep con pmset (richiede privilegi admin)
-            togglePreventSleep()
+            if noSleep.isActive {
+                noSleep.deactivate()
+            } else {
+                isChoosingDuration = true
+            }
 
         case .darkMode:
             // Si parte dal tema visibile, così il primo clic ha sempre effetto
@@ -1012,58 +1026,17 @@ struct QuickActionsBar: View {
         }
     }
 
-    private func run(_ path: String, _ arguments: [String], completion: (() -> Void)? = nil) {
+    private func run(_ path: String, _ arguments: [String]) {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: path)
         task.arguments = arguments
         task.standardOutput = FileHandle.nullDevice
         task.standardError = FileHandle.nullDevice
-        if let completion {
-            task.terminationHandler = { _ in DispatchQueue.main.async(execute: completion) }
-        }
 
         do {
             try task.run()
         } catch {
             print("Errore esecuzione \(path): \(error)")
-            completion?()
-        }
-    }
-
-    private func readCurrentSleepDisabled() {
-        DispatchQueue.global(qos: .userInitiated).async {
-            let task = Process()
-            task.executableURL = URL(fileURLWithPath: "/usr/bin/pmset")
-            task.arguments = ["-g"]
-            let pipe = Pipe()
-            task.standardOutput = pipe
-            task.standardError = FileHandle.nullDevice
-
-            guard (try? task.run()) != nil else { return }
-            let data = pipe.fileHandleForReading.readDataToEndOfFile()
-            task.waitUntilExit()
-
-            // La riga "SleepDisabled" compare solo dopo il primo utilizzo
-            let line = String(decoding: data, as: UTF8.self)
-                .split(separator: "\n")
-                .first { $0.contains("SleepDisabled") }
-            let disabled = line?.split(whereSeparator: \.isWhitespace).last == "1"
-
-            DispatchQueue.main.async { sleepDisabled = disabled }
-        }
-    }
-
-    private func togglePreventSleep() {
-        guard !isTogglingSleep else { return }
-        isTogglingSleep = true
-
-        let newValue = sleepDisabled ? 0 : 1
-        let script = "do shell script \"/usr/bin/pmset -a disablesleep \(newValue)\" with administrator privileges"
-
-        // Il prompt password resta aperto a lungo: non si aspetta sul main thread
-        run("/usr/bin/osascript", ["-e", script]) {
-            isTogglingSleep = false
-            readCurrentSleepDisabled()
         }
     }
 }

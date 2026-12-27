@@ -53,7 +53,7 @@ struct CPUView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(LocalizationManager.shared.string(.activityHistory))
                     .font(.geist(11, weight: .semibold))
-                    .foregroundColor(.secondary.opacity(0.85))
+                    .foregroundColor(.secondary)
 
                 MiniHistoryChart(
                     data: statsService.cpuHistory,
@@ -66,10 +66,11 @@ struct CPUView: View {
             // Core usage bars
             if !statsService.cpuUsage.coreUsages.isEmpty {
                 CoreBarView(coreUsages: statsService.cpuUsage.coreUsages)
-                    .frame(height: 80)
                     .padding(12)
                     .glassBackground(cornerRadius: 12)
             }
+
+            TopProcessesCard(metric: .cpu, statsService: statsService)
         }
     }
 }

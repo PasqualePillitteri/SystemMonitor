@@ -226,7 +226,7 @@ struct HeaderView: View {
             Button(action: onSettings) {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
+                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "4b5563"))
                     .padding(6)
                     .background(Color(hex: "3a3a3a").opacity(isDark ? 0.8 : 0.2))
                     .clipShape(Circle())
@@ -241,7 +241,7 @@ struct HeaderView: View {
 
                 Text(LocalizationManager.shared.string(.live))
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
+                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "4b5563"))
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -276,7 +276,7 @@ struct DetailHeaderView: View {
                     Text(LocalizationManager.shared.string(.overview))
                         .font(.geist(12, weight: .medium))
                 }
-                .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
+                .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "4b5563"))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(Color(hex: "3a3a3a").opacity(isDark ? 0.8 : 0.2))
@@ -313,7 +313,7 @@ struct DetailHeaderView: View {
 
                 Text(l10nLive)
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
+                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "4b5563"))
             }
             .padding(.horizontal, 8)
             .padding(.vertical, 4)
@@ -338,11 +338,10 @@ struct FooterView: View {
     var systemStatus: (text: String, color: Color) {
         let avgUsage = (cpuUsage + memoryUsage) / 2
         let l10n = LocalizationManager.shared
-        if avgUsage > 50 {
-            return (l10n.string(.highLoad), methodOrange)
-        } else {
+        guard let color = AlertLevel(avgUsage, warning: 50, critical: 80).color else {
             return (l10n.string(.optimal), .methodGray)
         }
+        return (l10n.string(.highLoad), color)
     }
 
     var body: some View {
@@ -364,7 +363,7 @@ struct FooterView: View {
 
                 Text(LocalizationManager.shared.string(.updatedEvery(String(format: "%.1fs", PreferencesManager.shared.refreshInterval))))
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                    .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
@@ -390,11 +389,11 @@ struct FooterView: View {
 
                         Text(LocalizationManager.shared.string(.customSoftware))
                             .font(.geist(10, weight: .medium))
-                            .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                            .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
 
                         Text("•")
-                            .font(.geist(8))
-                            .foregroundColor(isDark ? methodGray.opacity(0.3) : Color(hex: "9ca3af"))
+                            .font(.geist(9))
+                            .foregroundColor(isDark ? methodGray.opacity(0.3) : Color(hex: "6b7280"))
 
                         Text("pasqualepillitteri.it")
                             .font(.geist(10, weight: .semibold))
@@ -418,7 +417,7 @@ struct FooterView: View {
 
                         Text(LocalizationManager.shared.string(.buyCoffee))
                             .font(.geist(10, weight: .medium))
-                            .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                            .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
                     }
                 }
                 .buttonStyle(.plain)

@@ -8,8 +8,9 @@
 import SwiftUI
 import Combine
 import CoreText
+import UserNotifications
 
-class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverDelegate {
+class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverDelegate, UNUserNotificationCenterDelegate {
     private var statusItem: NSStatusItem!
     private var popover: NSPopover!
     private var systemStatsService: SystemStatsService!
@@ -21,6 +22,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
     // Prima che i manager leggano UserDefaults
     func applicationWillFinishLaunching(_ notification: Notification) {
         PreferencesManager.migrateLegacyDefaults()
+        UNUserNotificationCenter.current().delegate = self
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
@@ -98,6 +100,22 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
     func applicationWillTerminate(_ notification: Notification) {
         systemStatsService.stopMonitoring()
         removeEventMonitor()
+    }
+
+    // MARK: - UNUserNotificationCenterDelegate
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound])
+    }
+
+    /// Il clic porta all'app in cui gira la sessione
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        if let path = response.notification.request.content.userInfo[Notifier.appPathKey] as? String {
+            NSWorkspace.shared.openApplication(at: URL(fileURLWithPath: path), configuration: .init())
+        }
+        completionHandler()
     }
 
     // MARK: - NSPopoverDelegate

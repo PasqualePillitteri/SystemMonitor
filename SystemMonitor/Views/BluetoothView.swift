@@ -77,7 +77,7 @@ struct BluetoothHeaderView: View {
                 if isEnabled && deviceCount > 0 {
                     Text(LocalizationManager.shared.string(.devicesConnected(deviceCount)))
                         .font(.geist(10, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .foregroundColor(.secondary)
                 }
             }
 
@@ -117,7 +117,7 @@ struct NoDevicesView: View {
                     ? LocalizationManager.shared.string(.noBluetoothDevices)
                     : LocalizationManager.shared.string(.enableBluetooth))
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.6))
+                    .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
             }
         }
@@ -135,7 +135,7 @@ struct DevicesListView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text(LocalizationManager.shared.string(.connectedDevices))
                 .font(.geist(11, weight: .semibold))
-                .foregroundColor(.secondary.opacity(0.85))
+                .foregroundColor(.secondary)
 
             VStack(spacing: 6) {
                 ForEach(devices) { device in
@@ -178,8 +178,8 @@ struct DeviceRowView: View {
 
                 HStack(spacing: 6) {
                     Text(tr(device.deviceType.rawValue))
-                        .font(.geist(9, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.7))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(.secondary)
 
                     if device.isConnected {
                         Circle()
@@ -187,7 +187,7 @@ struct DeviceRowView: View {
                             .frame(width: 4, height: 4)
 
                         Text(LocalizationManager.shared.string(.deviceConnected))
-                            .font(.geist(9, weight: .medium))
+                            .font(.geist(10, weight: .medium))
                             .foregroundColor(Color.methodGray)
                     }
                 }

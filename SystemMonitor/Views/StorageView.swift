@@ -61,7 +61,7 @@ struct StorageView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text(LocalizationManager.shared.string(.diskUsage))
                     .font(.geist(11, weight: .semibold))
-                    .foregroundColor(.secondary.opacity(0.85))
+                    .foregroundColor(.secondary)
 
                 // Barra segmentata
                 GeometryReader { geometry in
@@ -80,6 +80,15 @@ struct StorageView: View {
                 .frame(height: 6)
                 .background(isDark ? Color.white.opacity(0.1) : Color.black.opacity(0.1))
                 .clipShape(RoundedRectangle(cornerRadius: 3))
+
+                if statsService.isMeasuringFolders && statsService.storageInfo.categories.isEmpty {
+                    HStack(spacing: 8) {
+                        ProgressView().controlSize(.small)
+                        Text(tr("Calcolo in corso..."))
+                            .font(.geist(11, weight: .medium))
+                            .foregroundColor(.secondary)
+                    }
+                }
 
                 // Lista categorie compatta
                 VStack(spacing: 6) {
@@ -115,8 +124,8 @@ struct StorageView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(LocalizationManager.shared.string(.state))
-                            .font(.geist(9, weight: .medium))
-                            .foregroundColor(.secondary.opacity(0.7))
+                            .font(.geist(10, weight: .medium))
+                            .foregroundColor(.secondary)
 
                         Text(tr(statsService.storageInfo.healthStatus.text))
                             .font(.geist(12, weight: .semibold))
@@ -147,8 +156,8 @@ struct StorageView: View {
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(LocalizationManager.shared.string(.freeSpaceLabel))
-                            .font(.geist(9, weight: .medium))
-                            .foregroundColor(.secondary.opacity(0.7))
+                            .font(.geist(10, weight: .medium))
+                            .foregroundColor(.secondary)
 
                         Text(String(format: "%.1f%%", statsService.storageInfo.availablePercentage))
                             .font(.geist(12, weight: .semibold))
@@ -160,6 +169,8 @@ struct StorageView: View {
             .padding(12)
             .glassBackground(cornerRadius: 12)
         }
+        .onAppear { if statsService.isActive { statsService.updateFolders() } }
+        .onChange(of: statsService.isActive) { if $0 { statsService.updateFolders() } }
     }
 }
 
@@ -189,7 +200,7 @@ struct StorageRowItem: View {
             if let pct = percentage {
                 Text(String(format: "%.0f%%", pct))
                     .font(.geist(10, weight: .medium))
-                    .foregroundColor(.secondary.opacity(0.7))
+                    .foregroundColor(.secondary)
                     .frame(width: 32, alignment: .trailing)
             }
         }
@@ -232,8 +243,8 @@ struct StorageCategoryRowCompact: View {
 
             // Percentuale
             Text(String(format: "%.1f%%", category.percentage(of: totalSpace)))
-                .font(.geist(9, weight: .medium))
-                .foregroundColor(.secondary.opacity(0.7))
+                .font(.geist(10, weight: .medium))
+                .foregroundColor(.secondary)
                 .frame(width: 38, alignment: .trailing)
         }
     }

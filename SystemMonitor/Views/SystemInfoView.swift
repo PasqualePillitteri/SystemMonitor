@@ -306,7 +306,7 @@ struct SystemInfoView: View {
                                         Image(systemName: "apple.logo")
                                             .font(.system(size: 8, weight: .bold))
                                         Text(chipShortName)
-                                            .font(.geist(9, weight: .bold))
+                                            .font(.geist(10, weight: .bold))
                                     }
                                     .foregroundColor(methodBlue)
                                     .padding(.horizontal, 6)
@@ -322,7 +322,7 @@ struct SystemInfoView: View {
                             HStack(spacing: 10) {
                                 Text("\(osVersion) (\(Self.osBuildNumber))")
                                     .font(.geist(10, weight: .medium))
-                                    .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                                    .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
 
                                 HStack(spacing: 3) {
                                     Image(systemName: "person.fill")
@@ -331,7 +331,7 @@ struct SystemInfoView: View {
                                         .lineLimit(1)
                                 }
                                 .font(.geist(10, weight: .medium))
-                                .foregroundColor(isDark ? methodGray.opacity(0.5) : Color(hex: "6b7280"))
+                                .foregroundColor(isDark ? methodGray.opacity(0.65) : Color(hex: "4b5563"))
                             }
                         }
 
@@ -515,11 +515,11 @@ struct SystemInfoView: View {
             HStack(spacing: 4) {
                 Image(systemName: icon)
                     .font(.system(size: 10, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.4) : Color(hex: "9ca3af"))
+                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
 
                 Text(label)
-                    .font(.geist(9, weight: .medium))
-                    .foregroundColor(isDark ? methodGray.opacity(0.4) : Color(hex: "9ca3af"))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(isDark ? methodGray.opacity(0.6) : Color(hex: "6b7280"))
             }
 
             Text(value)
@@ -827,7 +827,7 @@ struct InfoCardFlat: View {
                 HStack {
                     Text(tr(item.0))
                         .font(.geist(10, weight: .medium))
-                        .foregroundColor(.secondary.opacity(0.85))
+                        .foregroundColor(.secondary)
 
                     Spacer()
 

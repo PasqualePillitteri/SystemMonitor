@@ -35,6 +35,37 @@ extension Color {
     }
 }
 
+// MARK: - Livelli
+
+/// Il blu indica dati normali e pulsanti: gli avvisi hanno colori propri
+enum AlertLevel {
+    case normal, warning, critical
+
+    init(_ value: Double, warning: Double, critical: Double) {
+        self = value > critical ? .critical : value > warning ? .warning : .normal
+    }
+
+    var color: Color? {
+        switch self {
+        case .normal: return nil
+        case .warning: return .alertWarning
+        case .critical: return .alertCritical
+        }
+    }
+}
+
+extension Color {
+    static let alertWarning = themed(light: "c2570c", dark: "f59e42")
+    static let alertCritical = themed(light: "dc2626", dark: "f87171")
+
+    private static func themed(light: String, dark: String) -> Color {
+        let colors = (light: NSColor(Color(hex: light)), dark: NSColor(Color(hex: dark)))
+        return Color(nsColor: NSColor(name: nil) {
+            $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? colors.dark : colors.light
+        })
+    }
+}
+
 // MARK: - App Gradients
 
 struct AppGradients {

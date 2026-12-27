@@ -59,22 +59,10 @@ struct TemperatureInfo {
     }
 
     var cpuTempColor: Color {
-        if cpuTemperature > 80 {
-            return Color(hex: "0099e5")
-        } else if cpuTemperature > 60 {
-            return Color(hex: "0099e5")
-        } else {
-            return Color(hex: "E4E4E4")
-        }
+        AlertLevel(cpuTemperature, warning: 60, critical: 80).color ?? Color(hex: "E4E4E4")
     }
 
     var gpuTempColor: Color {
-        if gpuTemperature > 75 {
-            return Color(hex: "0099e5")
-        } else if gpuTemperature > 55 {
-            return Color(hex: "0099e5")
-        } else {
-            return Color(hex: "E4E4E4")
-        }
+        AlertLevel(gpuTemperature, warning: 55, critical: 75).color ?? Color(hex: "E4E4E4")
     }
 }
