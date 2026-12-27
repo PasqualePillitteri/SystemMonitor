@@ -1,0 +1,309 @@
+//
+//  SystemStatsService.swift
+//  SystemMonitor
+//
+//  Created on 2026-01-16
+//
+
+import Foundation
+import Combine
+
+class SystemStatsService: ObservableObject {
+    @Published var cpuUsage: CPUUsage = .zero
+    @Published var memoryUsage: MemoryUsage = .zero
+    @Published var cpuHistory: [Double] = []
+    @Published var memoryHistory: [Double] = []
+    @Published var batteryInfo: BatteryInfo = .zero
+    @Published var bluetoothDevices: [BluetoothDevice] = []
+    @Published var isBluetoothEnabled: Bool = false
+    @Published var storageInfo: StorageInfo = .zero
+    @Published var networkInfo: NetworkInfo = .zero
+    @Published var systemInfo: SystemInfoData = .zero
+    @Published var temperatureInfo = TemperatureInfo(hasFans: false, isEstimated: true)
+
+    /// true mentre il popover è visibile
+    @Published private(set) var isActive = false
+
+    private enum Source: CaseIterable {
+        case stats, temperature, network, bluetooth, battery, storage, folders, systemInfo
+    }
+
+    private let cpuMonitor = CPUMonitor()
+    private let memoryMonitor = MemoryMonitor()
+    private let batteryMonitor = BatteryMonitor()
+    private let bluetoothMonitor = BluetoothMonitor()
+    private let storageMonitor = StorageMonitor()
+    private let networkMonitor = NetworkMonitor()
+    private let systemInfoMonitor = SystemInfoMonitor()
+    private let temperatureMonitor = TemperatureMonitor()
+    private let alertMonitor = AlertMonitor()
+
+    // I monitor con stato vengono toccati solo dalla propria coda seriale
+    private let sensorQueue = DispatchQueue(label: "SystemMonitor.sensors", qos: .userInitiated)
+    private let networkQueue = DispatchQueue(label: "SystemMonitor.network", qos: .userInitiated)
+    private let bluetoothQueue = DispatchQueue(label: "SystemMonitor.bluetooth", qos: .utility)
+    private let infoQueue = DispatchQueue(label: "SystemMonitor.info", qos: .utility)
+    private let folderQueue = DispatchQueue(label: "SystemMonitor.folders", qos: .utility)
+
+    private let historyMaxCount = 60
+    private let folderScanMaxAge: TimeInterval = 1800
+
+    // Stato usato solo dal main thread
+    private var timers: [Source: Timer] = [:]
+    private var inFlight: Set<Source> = []
+    private var statsInterval: TimeInterval = 1.5
+    private var folderSizes: [StorageCategoryType: UInt64] = [:]
+    private var lastFolderScan: Date?
+    private var preferencesSubscription: AnyCancellable?
+
+    deinit {
+        timers.values.forEach { $0.invalidate() }
+    }
+
+    // MARK: - Ciclo di vita
+
+    func startMonitoring() {
+        // Bluetooth e cartelle utente aspettano la prima apertura: possono far comparire richieste di permesso
+        [Source.stats, .temperature, .battery, .storage, .network, .systemInfo].forEach(refresh)
+
+        Source.allCases.forEach(schedule)
+
+        preferencesSubscription = PreferencesManager.shared.$refreshInterval
+            .removeDuplicates()
+            .sink { [weak self] interval in
+                self?.statsInterval = interval
+                self?.schedule(.stats)
+            }
+    }
+
+    func stopMonitoring() {
+        preferencesSubscription = nil
+        timers.values.forEach { $0.invalidate() }
+        timers.removeAll()
+    }
+
+    /// Da chiamare sul main thread quando il popover si apre o si chiude
+    func setActive(_ active: Bool) {
+        guard active != isActive else { return }
+        isActive = active
+        Source.allCases.forEach(schedule)
+        if active {
+            Source.allCases.forEach(refresh)
+        }
+    }
+
+    // MARK: - Pianificazione
+
+    private func interval(for source: Source) -> TimeInterval? {
+        guard isActive else {
+            switch source {
+            case .stats: return max(statsInterval, 5)
+            // Serve solo agli avvisi, che ignorano i valori stimati
+            case .temperature: return temperatureMonitor.hasDirectSensors ? 10 : nil
+            default: return nil
+            }
+        }
+
+        switch source {
+        case .stats: return statsInterval
+        case .network: return 1
+        case .temperature, .bluetooth: return 5
+        case .battery: return 30
+        case .storage, .folders, .systemInfo: return 60
+        }
+    }
+
+    private func schedule(_ source: Source) {
+        timers.removeValue(forKey: source)?.invalidate()
+        guard let interval = interval(for: source) else { return }
+
+        let timer = Timer(timeInterval: interval, repeats: true) { [weak self] _ in
+            self?.refresh(source)
+        }
+        timer.tolerance = interval * (isActive ? 0.1 : 0.3)
+        RunLoop.main.add(timer, forMode: .common)
+        timers[source] = timer
+    }
+
+    private func refresh(_ source: Source) {
+        switch source {
+        case .stats: updateStats()
+        case .temperature: updateTemperature()
+        case .network: updateNetwork()
+        case .bluetooth: updateBluetooth()
+        case .battery: updateBattery()
+        case .storage: updateStorage()
+        case .folders: updateFolders()
+        case .systemInfo: updateSystemInfo()
+        }
+    }
+
+    /// Esegue `work` sulla coda e `apply` sul main; se la lettura precedente è ancora in corso salta il giro
+    private func sample<T>(_ source: Source, on queue: DispatchQueue,
+                           _ work: @escaping () -> T, apply: @escaping (T) -> Void) {
+        guard inFlight.insert(source).inserted else { return }
+        queue.async { [weak self] in
+            let result = work()
+            DispatchQueue.main.async {
+                self?.inFlight.remove(source)
+                apply(result)
+            }
+        }
+    }
+
+    // MARK: - Letture
+
+    private func updateStats() {
+        sample(.stats, on: sensorQueue) { [cpuMonitor, memoryMonitor, temperatureMonitor] in
+            let cpu = cpuMonitor.getCurrentUsage()
+            temperatureMonitor.updateCpuUsage(cpu.totalUsage)
+            return (cpu, memoryMonitor.getCurrentUsage())
+        } apply: { [weak self] (cpu: CPUUsage, memory: MemoryUsage) in
+            guard let self else { return }
+            self.cpuUsage = cpu
+            self.memoryUsage = memory
+
+            let preferences = PreferencesManager.shared
+            self.alertMonitor.check(id: "cpu", label: "CPU", value: cpu.totalUsage,
+                                    threshold: preferences.cpuAlertThreshold,
+                                    text: String(format: "%.0f%%", cpu.totalUsage))
+            self.alertMonitor.check(id: "ram", label: "RAM", value: memory.usedPercentage,
+                                    threshold: preferences.ramAlertThreshold,
+                                    text: String(format: "%.0f%%", memory.usedPercentage))
+
+            self.cpuHistory = (self.cpuHistory + [cpu.totalUsage]).suffix(self.historyMaxCount)
+            self.memoryHistory = (self.memoryHistory + [memory.usedPercentage]).suffix(self.historyMaxCount)
+        }
+    }
+
+    private func updateTemperature() {
+        let preferences = PreferencesManager.shared
+        // Al primo giro il popover è chiuso ma il valore iniziale va letto comunque
+        if !isActive, timers[.temperature] != nil,
+           !preferences.enableNotifications || preferences.tempAlertThreshold <= 0 { return }
+
+        sample(.temperature, on: sensorQueue) { [temperatureMonitor] in
+            temperatureMonitor.getTemperatureInfo()
+        } apply: { [weak self] temp in
+            guard let self else { return }
+            self.temperatureInfo = temp
+
+            // Niente avvisi su valori stimati
+            if !temp.isEstimated {
+                self.alertMonitor.check(id: "temp", label: "CPU", value: temp.cpuTemperature,
+                                        threshold: preferences.tempAlertThreshold,
+                                        text: temp.cpuTempFormatted)
+            }
+        }
+    }
+
+    private func updateNetwork() {
+        sample(.network, on: networkQueue) { [networkMonitor] in
+            networkMonitor.getNetworkInfo()
+        } apply: { [weak self] in self?.networkInfo = $0 }
+    }
+
+    private func updateBluetooth() {
+        sample(.bluetooth, on: bluetoothQueue) { [bluetoothMonitor] in
+            (bluetoothMonitor.getConnectedDevices(), bluetoothMonitor.isBluetoothEnabled())
+        } apply: { [weak self] (devices: [BluetoothDevice], isEnabled: Bool) in
+            self?.bluetoothDevices = devices
+            self?.isBluetoothEnabled = isEnabled
+        }
+    }
+
+    private func updateBattery() {
+        sample(.battery, on: infoQueue) { [batteryMonitor] in
+            batteryMonitor.getCurrentBatteryInfo()
+        } apply: { [weak self] in self?.batteryInfo = $0 }
+    }
+
+    private func updateSystemInfo() {
+        sample(.systemInfo, on: infoQueue) { [systemInfoMonitor] in
+            systemInfoMonitor.getSystemInfo()
+        } apply: { [weak self] in self?.systemInfo = $0 }
+    }
+
+    private func updateStorage() {
+        sample(.storage, on: infoQueue) { [storageMonitor] in
+            storageMonitor.getVolumeInfo()
+        } apply: { [weak self] volume in
+            guard let self, var volume else { return }
+            volume.categories = StorageMonitor.categories(from: self.folderSizes, usedSpace: volume.usedSpace)
+            self.storageInfo = volume
+        }
+    }
+
+    // La scansione delle cartelle è pesante (centinaia di migliaia di file): il risultato resta valido a lungo
+    private func updateFolders() {
+        if let lastFolderScan, Date().timeIntervalSince(lastFolderScan) < folderScanMaxAge { return }
+
+        sample(.folders, on: folderQueue) { [storageMonitor] in
+            storageMonitor.measureFolders()
+        } apply: { [weak self] sizes in
+            guard let self else { return }
+            self.folderSizes = sizes
+            self.lastFolderScan = Date()
+            self.updateStorage()
+        }
+    }
+
+    var memoryBreakdown: [MemoryBreakdown] {
+        let total = memoryUsage.totalMemory
+        guard total > 0 else { return [] }
+
+        return [
+            MemoryBreakdown(
+                name: "App Memory",
+                value: memoryUsage.activeMemory,
+                percentage: Double(memoryUsage.activeMemory) / Double(total) * 100,
+                color: .orange
+            ),
+            MemoryBreakdown(
+                name: "Wired Memory",
+                value: memoryUsage.wiredMemory,
+                percentage: Double(memoryUsage.wiredMemory) / Double(total) * 100,
+                color: .gray
+            ),
+            MemoryBreakdown(
+                name: "Compressed",
+                value: memoryUsage.compressedMemory,
+                percentage: Double(memoryUsage.compressedMemory) / Double(total) * 100,
+                color: .orange
+            ),
+            MemoryBreakdown(
+                name: "Cached",
+                value: memoryUsage.cachedMemory,
+                percentage: Double(memoryUsage.cachedMemory) / Double(total) * 100,
+                color: .gray
+            )
+        ]
+    }
+}
+
+// MARK: - Command Runner
+
+enum CommandRunner {
+    /// La pipe va svuotata prima di waitUntilExit, altrimenti con molto output il processo si blocca
+    static func run(_ path: String, _ arguments: [String], includeErrors: Bool = false) -> (output: String, status: Int32)? {
+        let task = Process()
+        let pipe = Pipe()
+        task.executableURL = URL(fileURLWithPath: path)
+        task.arguments = arguments
+        task.standardOutput = pipe
+        task.standardError = includeErrors ? pipe : FileHandle.nullDevice
+
+        do {
+            try task.run()
+        } catch {
+            return nil
+        }
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        task.waitUntilExit()
+        return (String(decoding: data, as: UTF8.self), task.terminationStatus)
+    }
+
+    static func output(of path: String, _ arguments: [String]) -> String? {
+        run(path, arguments)?.output
+    }
+}
