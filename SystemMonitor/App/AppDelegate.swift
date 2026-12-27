@@ -18,9 +18,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSPopoverD
     private var statusBarMenu: NSMenu!
     private var preferencesWindow: NSWindow?
 
+    // Prima che i manager leggano UserDefaults
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        PreferencesManager.migrateLegacyDefaults()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Register Geist fonts
         registerFonts()
+
+        PreferencesManager.shared.requestNotificationPermissionIfNeeded()
 
         if PreferencesManager.shared.showInDock {
             NSApp.setActivationPolicy(.regular)

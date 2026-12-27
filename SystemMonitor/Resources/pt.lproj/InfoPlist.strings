@@ -1,0 +1,2 @@
+NSAppleEventsUsageDescription = "O System Monitor envia ao sistema os comandos Reiniciar, Desligar e Encerrar sessão.";
+NSBluetoothAlwaysUsageDescription = "O System Monitor usa o Bluetooth para mostrar os dispositivos conectados e o nível da bateria.";

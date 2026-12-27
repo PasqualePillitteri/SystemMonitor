@@ -11,6 +11,9 @@ import AppKit
 
 class BatteryMonitor {
 
+    private var systemHealth: Int?
+    private var systemHealthDate = Date.distantPast
+
     func getCurrentBatteryInfo() -> BatteryInfo {
         // Ottieni le info sulle fonti di alimentazione
         guard let snapshot = IOPSCopyPowerSourcesInfo()?.takeRetainedValue(),
@@ -43,12 +46,23 @@ class BatteryMonitor {
             isPluggedIn: isPluggedIn,
             timeRemaining: minutes > 0 ? minutes : nil,
             cycleCount: details.cycleCount,
-            health: calculateBatteryHealth(maxCapacity: details.maxCapacity, designCapacity: details.designCapacity),
+            health: readSystemHealth() ?? calculateBatteryHealth(maxCapacity: details.maxCapacity, designCapacity: details.designCapacity),
             temperature: Self.batteryTemperature(),
             maxCapacity: details.maxCapacity,
             designCapacity: details.designCapacity,
             powerSource: isPluggedIn ? .ac : .battery
         )
+    }
+
+    /// Stessa percentuale di Impostazioni di Sistema; cambia di rado, si rilegge ogni ora
+    private func readSystemHealth() -> Int? {
+        guard Date().timeIntervalSince(systemHealthDate) > 3600 else { return systemHealth }
+        systemHealthDate = Date()
+        systemHealth = CommandRunner.output(of: "/usr/sbin/system_profiler", ["SPPowerDataType"])?
+            .components(separatedBy: "\n")
+            .first { $0.contains("Maximum Capacity:") }
+            .flatMap { Int($0.filter(\.isNumber)) }
+        return systemHealth
     }
 
     private func calculateBatteryHealth(maxCapacity: Int?, designCapacity: Int?) -> Int? {

@@ -55,6 +55,8 @@
 		A1000051001 /* Geist-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1000051000 /* Geist-SemiBold.ttf */; };
 		A1000052001 /* Geist-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1000052000 /* Geist-Bold.ttf */; };
 		A1000054001 /* RecentItemsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1000054000 /* RecentItemsView.swift */; };
+		A1000060001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A1000060000 /* InfoPlist.strings */; };
+		A1000062001 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = A1000062000 /* OFL.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -109,6 +111,13 @@
 		A1000051000 /* Geist-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-SemiBold.ttf"; sourceTree = "<group>"; };
 		A1000052000 /* Geist-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Geist-Bold.ttf"; sourceTree = "<group>"; };
 		A1000054000 /* RecentItemsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentItemsView.swift; sourceTree = "<group>"; };
+		A1000061000 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1000061001 /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1000061002 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1000061003 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1000061004 /* de */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1000061005 /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		A1000062000 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -224,6 +233,7 @@
 			children = (
 				A1000015000 /* Assets.xcassets */,
 				A1000053000 /* Fonts */,
+				A1000060000 /* InfoPlist.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -255,6 +265,7 @@
 				A1000050000 /* Geist-Medium.ttf */,
 				A1000051000 /* Geist-SemiBold.ttf */,
 				A1000052000 /* Geist-Bold.ttf */,
+				A1000062000 /* OFL.txt */,
 			);
 			path = Fonts;
 			sourceTree = "<group>";
@@ -301,6 +312,11 @@
 			knownRegions = (
 				en,
 				Base,
+				it,
+				es,
+				fr,
+				de,
+				pt,
 			);
 			mainGroup = A1000000002;
 			productRefGroup = A1000000004 /* Products */;
@@ -312,6 +328,22 @@
 		};
 /* End PBXProject section */
 
+/* Begin PBXVariantGroup section */
+		A1000060000 /* InfoPlist.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				A1000061000 /* en */,
+				A1000061001 /* it */,
+				A1000061002 /* es */,
+				A1000061003 /* fr */,
+				A1000061004 /* de */,
+				A1000061005 /* pt */,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
 /* Begin PBXResourcesBuildPhase section */
 		A1000000014 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
@@ -322,6 +354,8 @@
 				A1000050001 /* Geist-Medium.ttf in Resources */,
 				A1000051001 /* Geist-SemiBold.ttf in Resources */,
 				A1000052001 /* Geist-Bold.ttf in Resources */,
+				A1000060001 /* InfoPlist.strings in Resources */,
+				A1000062001 /* OFL.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -507,7 +541,7 @@
 				CODE_SIGN_ENTITLEMENTS = SystemMonitor/SystemMonitor.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -518,8 +552,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.systemmonitor.app;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = it.pasqualepillitteri.systemmonitor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
@@ -534,7 +568,7 @@
 				CODE_SIGN_ENTITLEMENTS = SystemMonitor/SystemMonitor.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_HARDENED_RUNTIME = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -545,8 +579,8 @@
 					"$(inherited)",
 					"@executable_path/../Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.systemmonitor.app;
+				MARKETING_VERSION = 1.0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = it.pasqualepillitteri.systemmonitor;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;

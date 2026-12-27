@@ -87,9 +87,7 @@ class PreferencesManager: ObservableObject {
     @Published var enableNotifications: Bool {
         didSet {
             UserDefaults.standard.set(enableNotifications, forKey: Keys.enableNotifications)
-            if enableNotifications {
-                UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
-            }
+            requestNotificationPermissionIfNeeded()
         }
     }
 
@@ -141,6 +139,23 @@ class PreferencesManager: ObservableObject {
     }
 
     // MARK: - Methods
+
+    /// Fino alla 1.0 il bundle ID era com.systemmonitor.app
+    static func migrateLegacyDefaults() {
+        let defaults = UserDefaults.standard
+        let migratedKey = "migratedLegacyDefaults"
+        guard !defaults.bool(forKey: migratedKey) else { return }
+        for (key, value) in defaults.persistentDomain(forName: "com.systemmonitor.app") ?? [:]
+        where defaults.object(forKey: key) == nil {
+            defaults.set(value, forKey: key)
+        }
+        defaults.set(true, forKey: migratedKey)
+    }
+
+    func requestNotificationPermissionIfNeeded() {
+        guard enableNotifications else { return }
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+    }
 
     /// Resetta tutte le preferenze ai valori di default
     func resetToDefaults() {

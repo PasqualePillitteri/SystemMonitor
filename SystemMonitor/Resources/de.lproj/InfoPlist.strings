@@ -1,0 +1,2 @@
+NSAppleEventsUsageDescription = "System Monitor sendet die Befehle Neustart, Ausschalten und Abmelden an das System.";
+NSBluetoothAlwaysUsageDescription = "System Monitor verwendet Bluetooth, um verbundene Geräte und deren Batteriestand anzuzeigen.";

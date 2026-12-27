@@ -1546,7 +1546,8 @@ private let italianKeyed: [String: [AppLanguage: String]] = [
     "Errore sconosciuto": [.english: "Unknown error", .spanish: "Error desconocido", .french: "Erreur inconnue", .german: "Unbekannter Fehler", .portuguese: "Erro desconhecido"],
     "Impossibile eseguire lo script": [.english: "Unable to run the script", .spanish: "No se puede ejecutar el script", .french: "Impossible d'exécuter le script", .german: "Skript kann nicht ausgeführt werden", .portuguese: "Não foi possível executar o script"],
     "Dispositivo sconosciuto": [.english: "Unknown device", .spanish: "Dispositivo desconocido", .french: "Appareil inconnu", .german: "Unbekanntes Gerät", .portuguese: "Dispositivo desconhecido"],
-    "System Monitor vuole liberare la memoria inattiva.": [.english: "System Monitor wants to free inactive memory.", .spanish: "System Monitor quiere liberar la memoria inactiva.", .french: "System Monitor souhaite libérer la mémoire inactive.", .german: "System Monitor möchte inaktiven Speicher freigeben.", .portuguese: "O System Monitor quer liberar a memória inativa."]
+    "System Monitor vuole liberare la memoria inattiva.": [.english: "System Monitor wants to free inactive memory.", .spanish: "System Monitor quiere liberar la memoria inactiva.", .french: "System Monitor souhaite libérer la mémoire inactive.", .german: "System Monitor möchte inaktiven Speicher freigeben.", .portuguese: "O System Monitor quer liberar a memória inativa."],
+    "Assistenza consigliata": [.english: "Service recommended", .spanish: "Servicio recomendado", .french: "Entretien recommandé", .german: "Wartung empfohlen", .portuguese: "Manutenção recomendada"]
 ]
 
 /// Traduce un testo italiano; se manca dalla tabella lo restituisce invariato

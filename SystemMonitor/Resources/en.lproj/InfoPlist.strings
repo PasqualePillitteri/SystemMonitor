@@ -1,0 +1,2 @@
+NSAppleEventsUsageDescription = "System Monitor sends the Restart, Shut Down and Log Out commands to the system.";
+NSBluetoothAlwaysUsageDescription = "System Monitor uses Bluetooth to show connected devices and their battery level.";

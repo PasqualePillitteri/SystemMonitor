@@ -10,6 +10,11 @@ import SystemConfiguration
 
 class SystemInfoMonitor {
 
+    /// Tempo dall'avvio, standby compreso (ProcessInfo.systemUptime lo esclude)
+    static var uptime: TimeInterval {
+        TimeInterval(clock_gettime_nsec_np(CLOCK_MONOTONIC_RAW)) / 1_000_000_000
+    }
+
     func getSystemInfo() -> SystemInfoData {
         let model = getMacModel()
         let processorInfo = getProcessorInfo()
@@ -22,7 +27,7 @@ class SystemInfoMonitor {
             osVersion: getOSVersion(),
             hostName: getHostName(),
             userName: NSFullUserName(),
-            uptime: ProcessInfo.processInfo.systemUptime,
+            uptime: Self.uptime,
             processorInfo: processorInfo,
             cpuCores: ProcessInfo.processInfo.processorCount,
             activeCores: ProcessInfo.processInfo.activeProcessorCount,

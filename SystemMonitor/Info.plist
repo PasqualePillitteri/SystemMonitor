@@ -17,9 +17,9 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
-	<string>1</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.utilities</string>
 	<key>LSMinimumSystemVersion</key>
@@ -27,15 +27,15 @@
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>
-	<string>Copyright © 2026. All rights reserved.</string>
+	<string>Copyright © 2026 Pasquale Pillitteri. MIT License.</string>
 	<key>NSMainStoryboardFile</key>
 	<string></string>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>System Monitor invia i comandi Riavvia, Spegni e Logout al sistema.</string>
+	<string>System Monitor sends the Restart, Shut Down and Log Out commands to the system.</string>
 	<key>NSBluetoothAlwaysUsageDescription</key>
-	<string>SystemMonitor richiede l'accesso al Bluetooth per mostrare i dispositivi connessi e il loro livello di batteria.</string>
+	<string>System Monitor uses Bluetooth to show connected devices and their battery level.</string>
 	<key>ATSApplicationFontsPath</key>
 	<string>.</string>
 </dict>

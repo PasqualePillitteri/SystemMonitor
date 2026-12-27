@@ -87,7 +87,7 @@ struct SystemInfoView: View {
     }
 
     private var uptime: String {
-        let time = ProcessInfo.processInfo.systemUptime
+        let time = SystemInfoMonitor.uptime
         let days = Int(time) / 86400
         let hours = (Int(time) % 86400) / 3600
         let minutes = (Int(time) % 3600) / 60
@@ -649,6 +649,8 @@ private struct SystemDetails {
                 provisioningUDID = Self.value(of: line)
             } else if line.contains("Activation Lock Status") {
                 activationLockStatus = Self.value(of: line)
+                if activationLockStatus == "Enabled" { activationLockStatus = "Attivo ✓" }
+                if activationLockStatus == "Disabled" { activationLockStatus = "Disattivato" }
             }
         }
     }
@@ -780,6 +782,8 @@ private struct SystemDetails {
                 batteryCycles = Self.value(of: line)
             } else if line.contains("Condition:") {
                 batteryHealth = Self.value(of: line)
+                if batteryHealth == "Normal" { batteryHealth = "Normale" }
+                if batteryHealth == "Service Recommended" { batteryHealth = "Assistenza consigliata" }
             } else if line.contains("Full Charge Capacity") || line.contains("Maximum Capacity") {
                 batteryCapacity = Self.value(of: line)
             } else if line.contains("Wattage") {
