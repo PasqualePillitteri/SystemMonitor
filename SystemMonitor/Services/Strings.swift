@@ -1554,7 +1554,17 @@ private let italianKeyed: [String: [AppLanguage: String]] = [
     "In attesa": [.english: "Idle", .spanish: "En espera", .french: "En attente", .german: "Wartet", .portuguese: "Em espera"],
     "Terminale": [.english: "Terminal", .spanish: "Terminal", .french: "Terminal", .german: "Terminal", .portuguese: "Terminal"],
     "In background": [.english: "Background", .spanish: "En segundo plano", .french: "En arrière-plan", .german: "Im Hintergrund", .portuguese: "Em segundo plano"],
-    "Stato stimato dall'uso di CPU. Le conversazioni non vengono lette.": [.english: "Status is estimated from CPU usage. Conversations are never read.", .spanish: "Estado estimado según el uso de CPU. Las conversaciones no se leen.", .french: "État estimé d'après l'utilisation du CPU. Les conversations ne sont pas lues.", .german: "Status anhand der CPU-Auslastung geschätzt. Unterhaltungen werden nicht gelesen.", .portuguese: "Estado estimado pelo uso de CPU. As conversas não são lidas."]
+    "Stato stimato dall'uso di CPU. Le conversazioni non vengono lette.": [.english: "Status is estimated from CPU usage. Conversations are never read.", .spanish: "Estado estimado según el uso de CPU. Las conversaciones no se leen.", .french: "État estimé d'après l'utilisation du CPU. Les conversations ne sont pas lues.", .german: "Status anhand der CPU-Auslastung geschätzt. Unterhaltungen werden nicht gelesen.", .portuguese: "Estado estimado pelo uso de CPU. As conversas não são lidas."],
+    "Chiudi sessione": [.english: "Close session", .spanish: "Cerrar sesión", .french: "Fermer la session", .german: "Sitzung beenden", .portuguese: "Fechar sessão"],
+    "Forza chiusura": [.english: "Force quit", .spanish: "Forzar cierre", .french: "Forcer à quitter", .german: "Sofort beenden", .portuguese: "Forçar encerramento"],
+    "Il lavoro in corso viene interrotto.": [.english: "Work in progress will be interrupted.", .spanish: "El trabajo en curso se interrumpirá.", .french: "Le travail en cours sera interrompu.", .german: "Laufende Arbeit wird unterbrochen.", .portuguese: "O trabalho em andamento será interrompido."],
+    "Strumenti AI": [.english: "AI Tools", .spanish: "Herramientas de IA", .french: "Outils IA", .german: "KI-Tools", .portuguese: "Ferramentas de IA"],
+    "Già riconosciuti:": [.english: "Already recognized:", .spanish: "Ya reconocidas:", .french: "Déjà reconnus :", .german: "Bereits erkannt:", .portuguese: "Já reconhecidas:"],
+    "Rimuovi": [.english: "Remove", .spanish: "Eliminar", .french: "Supprimer", .german: "Entfernen", .portuguese: "Remover"],
+    "Nome": [.english: "Name", .spanish: "Nombre", .french: "Nom", .german: "Name", .portuguese: "Nome"],
+    "Comando, es. goose": [.english: "Command, e.g. goose", .spanish: "Comando, p. ej. goose", .french: "Commande, ex. goose", .german: "Befehl, z. B. goose", .portuguese: "Comando, ex.: goose"],
+    "Aggiungi": [.english: "Add", .spanish: "Añadir", .french: "Ajouter", .german: "Hinzufügen", .portuguese: "Adicionar"],
+    "Comando già presente o troppo generico": [.english: "Command already listed or too generic", .spanish: "Comando ya presente o demasiado genérico", .french: "Commande déjà présente ou trop générique", .german: "Befehl bereits vorhanden oder zu allgemein", .portuguese: "Comando já existente ou genérico demais"]
 ]
 
 /// Traduce un testo italiano; se manca dalla tabella lo restituisce invariato

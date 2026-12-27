@@ -58,13 +58,15 @@ struct OverviewView: View {
                 }
             }
 
-            ActivityMiniCard(
-                title: tr("Sessioni AI"),
-                count: statsService.aiSessions.count,
-                icon: "terminal",
-                isDark: isDark
-            ) {
-                selectedTab = .aiSessions
+            if !statsService.aiSessions.isEmpty {
+                ActivityMiniCard(
+                    title: tr("Sessioni AI"),
+                    count: statsService.aiSessions.count,
+                    icon: "terminal",
+                    isDark: isDark
+                ) {
+                    selectedTab = .aiSessions
+                }
             }
 
             // MARK: - Main Grid (4 card: CPU, RAM, Disco, Batteria)

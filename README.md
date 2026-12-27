@@ -8,7 +8,7 @@ A menu bar app for macOS that shows CPU, memory, storage, battery, network, Blue
 
 - CPU, RAM, disk, battery, Wi-Fi speed and Bluetooth devices in one popover
 - Running apps with force quit, recent files and apps
-- Open AI coding sessions (Claude Code, Codex, Gemini, Antigravity, Grok and others) with project folder, uptime, CPU and RAM
+- Open AI coding sessions (Claude Code, Codex, Gemini, Antigravity, Grok and others) grouped by the app they run in, with project folder, uptime, CPU and RAM. Close them from the list, or add your own tools in Preferences
 - System details with a copy button (serial number, UUIDs and MAC addresses are left out)
 - Quick actions: theme, sleep, keep awake, restart, shut down, log out
 - Optional CPU and RAM percentages in the menu bar

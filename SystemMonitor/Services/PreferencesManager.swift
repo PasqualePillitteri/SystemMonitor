@@ -28,6 +28,7 @@ class PreferencesManager: ObservableObject {
         static let enableNotifications = "enableNotifications"
         static let compactMode = "compactMode"
         static let showPercentInMenuBar = "showPercentInMenuBar"
+        static let customAITools = "customAITools"
     }
 
     // MARK: - Published Properties
@@ -105,6 +106,13 @@ class PreferencesManager: ObservableObject {
         }
     }
 
+    /// Strumenti AI aggiunti dall'utente, salvati come comando → nome
+    @Published var customAITools: [AITool] {
+        didSet {
+            UserDefaults.standard.set(customAITools.map { [$0.command, $0.name] }, forKey: Keys.customAITools)
+        }
+    }
+
     private var activationObserver: Any?
 
     // MARK: - Init
@@ -132,6 +140,9 @@ class PreferencesManager: ObservableObject {
         self.enableNotifications = savedNotifications
         self.compactMode = savedCompact
         self.showPercentInMenuBar = UserDefaults.standard.bool(forKey: Keys.showPercentInMenuBar)
+
+        let savedTools = UserDefaults.standard.array(forKey: Keys.customAITools) as? [[String]] ?? []
+        self.customAITools = savedTools.compactMap { $0.count == 2 ? AITool.custom(name: $0[1], command: $0[0]) : nil }
 
         activationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main
@@ -169,6 +180,7 @@ class PreferencesManager: ObservableObject {
         enableNotifications = false
         compactMode = false
         showPercentInMenuBar = false
+        customAITools = []
     }
 
     private func updateLaunchAtLogin() {

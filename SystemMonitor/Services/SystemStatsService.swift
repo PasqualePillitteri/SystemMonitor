@@ -22,6 +22,8 @@ class SystemStatsService: ObservableObject {
     @Published var temperatureInfo = TemperatureInfo(hasFans: false, isEstimated: true)
 
     @Published var aiSessions: [AISession] = []
+    /// Sessioni che non si sono chiuse da sole dopo la richiesta
+    @Published private(set) var unresponsiveSessions: Set<String> = []
 
     /// true mentre il popover è visibile
     @Published private(set) var isActive = false
@@ -211,9 +213,23 @@ class SystemStatsService: ObservableObject {
     }
 
     private func updateAISessions() {
+        let customTools = PreferencesManager.shared.customAITools
         sample(.aiSessions, on: sessionQueue) { [aiSessionMonitor] in
-            aiSessionMonitor.getSessions()
+            aiSessionMonitor.getSessions(customTools: customTools)
         } apply: { [weak self] in self?.aiSessions = $0 }
+    }
+
+    func closeSession(_ session: AISession) {
+        AISessionMonitor.terminate(session, force: unresponsiveSessions.contains(session.id))
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.updateAISessions() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in
+            if AISessionMonitor.isRunning(session) {
+                self?.unresponsiveSessions.insert(session.id)
+            } else {
+                self?.unresponsiveSessions.remove(session.id)
+            }
+        }
     }
 
     private func updateBluetooth() {

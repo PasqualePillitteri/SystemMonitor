@@ -45,6 +45,9 @@ struct PreferencesView: View {
                     // Temperatura
                     TemperatureSettingsCard(preferences: preferences, isDark: isDark)
 
+                    // Strumenti AI
+                    AIToolsSettingsCard(preferences: preferences, isDark: isDark)
+
                     // Reset
                     ResetSettingsCard(showResetAlert: $showResetAlert, isDark: isDark)
 
@@ -551,6 +554,75 @@ struct TemperatureSettingsCard: View {
                 .frame(width: 200)
             }
         }
+    }
+}
+
+// MARK: - AI Tools Settings
+
+struct AIToolsSettingsCard: View {
+    @ObservedObject var preferences: PreferencesManager
+    let isDark: Bool
+    @State private var name = ""
+    @State private var command = ""
+
+    private var newTool: AITool? {
+        guard let tool = AITool.custom(name: name, command: command),
+              !preferences.customAITools.contains(where: { $0.id == tool.id }) else { return nil }
+        return tool
+    }
+
+    var body: some View {
+        SettingsCard(title: tr("Strumenti AI"), icon: "terminal", gradientColors: [Color(hex: "6b7280"), Color(hex: "3a3a3a")], isDark: isDark) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text(tr("Già riconosciuti:") + " " + AITool.builtIn.map(\.name).joined(separator: ", "))
+                    .font(.geist(10, weight: .medium))
+                    .foregroundColor(isDark ? .white.opacity(0.5) : Color(hex: "525252"))
+                    .fixedSize(horizontal: false, vertical: true)
+
+                ForEach(preferences.customAITools) { tool in
+                    HStack {
+                        Text(tool.name)
+                            .font(.geist(12, weight: .medium))
+                        Text(tool.command)
+                            .font(.system(size: 11, design: .monospaced))
+                            .opacity(0.6)
+                        Spacer()
+                        Button {
+                            preferences.customAITools.removeAll { $0.id == tool.id }
+                        } label: {
+                            Image(systemName: "minus.circle.fill")
+                        }
+                        .buttonStyle(.plain)
+                        .help(tr("Rimuovi"))
+                        .accessibilityLabel(tr("Rimuovi") + " " + tool.name)
+                    }
+                    .foregroundColor(isDark ? .white.opacity(0.8) : Color(hex: "262626"))
+                }
+
+                HStack(spacing: 8) {
+                    TextField(tr("Nome"), text: $name)
+                    TextField(tr("Comando, es. goose"), text: $command)
+                        .onSubmit(add)
+                    Button(tr("Aggiungi"), action: add)
+                        .disabled(newTool == nil)
+                }
+                .textFieldStyle(.roundedBorder)
+                .font(.system(size: 11))
+
+                if !command.isEmpty, newTool == nil {
+                    Text(tr("Comando già presente o troppo generico"))
+                        .font(.geist(10, weight: .medium))
+                        .foregroundColor(.orange)
+                }
+            }
+        }
+    }
+
+    private func add() {
+        guard let newTool else { return }
+        preferences.customAITools.append(newTool)
+        name = ""
+        command = ""
     }
 }
 
